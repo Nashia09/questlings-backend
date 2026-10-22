@@ -1,0 +1,164 @@
+{
+  "info": {
+    "name": "Questlings API",
+    "description": "Requests for demonstrating the Questlings backend. Run \"Get all lessons\" first: its test script saves lessonId and teacherId for the other requests. Change baseUrl to your Render address after deploying.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "lessonId", "value": "" },
+    { "key": "teacherId", "value": "" },
+    { "key": "orderId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Lessons",
+      "item": [
+        {
+          "name": "Get all lessons",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const lessons = pm.response.json();",
+                  "pm.test('returns lessons', () => pm.expect(lessons.length).to.be.above(0));",
+                  "pm.collectionVariables.set('lessonId', lessons[0]._id);",
+                  "pm.collectionVariables.set('teacherId', lessons[0].teacherId);"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/lessons" }
+        },
+        {
+          "name": "Search by location (hendon)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/lessons?search=hendon" }
+        },
+        {
+          "name": "Search by price (35)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/lessons?search=35" }
+        },
+        {
+          "name": "Search by spaces (5)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/lessons?search=5" }
+        },
+        {
+          "name": "Lessons for one teacher",
+          "request": { "method": "GET", "url": "{{baseUrl}}/lessons?teacherId={{teacherId}}" }
+        },
+        {
+          "name": "Lessons in one world",
+          "request": { "method": "GET", "url": "{{baseUrl}}/lessons?world=inventor" }
+        },
+        {
+          "name": "Get one lesson",
+          "request": { "method": "GET", "url": "{{baseUrl}}/lessons/{{lessonId}}" }
+        },
+        {
+          "name": "Update spaces to a new value",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"space\": 3\n}" },
+            "url": "{{baseUrl}}/lessons/{{lessonId}}"
+          }
+        },
+        {
+          "name": "Update several attributes",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"topic\": \"Robotics\",\n  \"location\": \"Mill Hill\",\n  \"price\": 38\n}" },
+            "url": "{{baseUrl}}/lessons/{{lessonId}}"
+          }
+        },
+        {
+          "name": "Update rejected (negative spaces)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"space\": -1\n}" },
+            "url": "{{baseUrl}}/lessons/{{lessonId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Teachers",
+      "item": [
+        {
+          "name": "Get all teachers",
+          "request": { "method": "GET", "url": "{{baseUrl}}/teachers" }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Create order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('order created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('orderId', pm.response.json()._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Nashia\",\n  \"phone\": \"07123456789\",\n  \"items\": [\n    { \"lessonId\": \"{{lessonId}}\", \"quantity\": 2 }\n  ]\n}" },
+            "url": "{{baseUrl}}/orders"
+          }
+        },
+        {
+          "name": "Create order rejected (invalid name and phone)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"N4shia\",\n  \"phone\": \"07 123\",\n  \"items\": []\n}" },
+            "url": "{{baseUrl}}/orders"
+          }
+        },
+        {
+          "name": "Confirm order",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"confirmed\"\n}" },
+            "url": "{{baseUrl}}/orders/{{orderId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enrolment",
+      "item": [
+        {
+          "name": "Spaces purchased for a lesson",
+          "request": { "method": "GET", "url": "{{baseUrl}}/enrolment/{{lessonId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Images",
+      "item": [
+        {
+          "name": "Existing image",
+          "request": { "method": "GET", "url": "{{baseUrl}}/images/robot.svg" }
+        },
+        {
+          "name": "Missing image (404 message)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/images/does-not-exist.png" }
+        }
+      ]
+    }
+  ]
+}
