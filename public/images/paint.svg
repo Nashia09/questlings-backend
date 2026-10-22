@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A paintbrush painting a ringed planet">
+
+<rect width="400" height="300" fill="#FFE6DB"/>
+<circle cx="200" cy="140" r="112" fill="#FFD9C8"/>
+<ellipse cx="200" cy="252" rx="140" ry="18" fill="#FFC9B2"/>
+<circle cx="56" cy="214" r="5" fill="#FFC9B2"/><circle cx="352" cy="58" r="6" fill="#FFC9B2"/>
+<path d="M64 58Q66.8 69.2 78 72Q66.8 74.8 64 86Q61.2 74.8 50 72Q61.2 69.2 64 58Z" fill="#FFD76A" stroke="#25233A" stroke-width="4" stroke-linejoin="round"/><path d="M344 186Q346 194 354 196Q346 198 344 206Q342 198 334 196Q342 194 344 186Z" fill="#FFD76A" stroke="#25233A" stroke-width="4" stroke-linejoin="round"/>
+<g fill="none" stroke="#25233A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+
+<ellipse cx="170" cy="146" rx="94" ry="24" transform="rotate(-14 170 146)" stroke="#25233A" stroke-width="16"/>
+<ellipse cx="170" cy="146" rx="94" ry="24" transform="rotate(-14 170 146)" stroke="#FFD76A" stroke-width="8"/>
+<circle cx="170" cy="140" r="58" fill="#1FA7A8"/>
+<path d="M140 106q16-12 32-2q8 14-6 22q-16 6-26-6z" fill="#FF7A59" stroke="none"/>
+<path d="M176 150q18-6 30 6q2 16-14 18q-16 0-16-24z" fill="#FF7A59" stroke="none"/>
+<circle cx="140" cy="160" r="7" fill="#FFD76A" stroke="none"/>
+<g transform="rotate(-14 170 146)">
+<path d="M76 146A94 24 0 0 0 264 146" stroke="#25233A" stroke-width="16"/>
+<path d="M76 146A94 24 0 0 0 264 146" stroke="#FFD76A" stroke-width="8"/>
+</g>
+<g transform="rotate(35 300 120)">
+<rect x="290" y="30" width="20" height="96" rx="10" fill="#6554D9"/>
+<rect x="286" y="122" width="28" height="22" rx="4" fill="#DDD9E7"/>
+<path d="M286 144H314Q316 172 300 188Q284 172 286 144Z" fill="#FF7A59"/>
+</g>
+<circle cx="242" cy="214" r="9" fill="#FF7A59"/><circle cx="268" cy="226" r="5" fill="#FFD76A"/>
+<circle cx="98" cy="208" r="7" fill="#6554D9"/><circle cx="118" cy="226" r="4" fill="#FFD76A"/>
+</g>
+</svg>

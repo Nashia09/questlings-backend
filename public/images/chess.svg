@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A chess pawn on a chequered board">
+
+<rect width="400" height="300" fill="#FFEBD2"/>
+<circle cx="200" cy="140" r="112" fill="#FFDFB9"/>
+<ellipse cx="200" cy="252" rx="140" ry="18" fill="#FFD19C"/>
+<circle cx="56" cy="214" r="5" fill="#FFD19C"/><circle cx="352" cy="58" r="6" fill="#FFD19C"/>
+<path d="M64 58Q66.8 69.2 78 72Q66.8 74.8 64 86Q61.2 74.8 50 72Q61.2 69.2 64 58Z" fill="#FFD76A" stroke="#25233A" stroke-width="4" stroke-linejoin="round"/><path d="M344 186Q346 194 354 196Q346 198 344 206Q342 198 334 196Q342 194 344 186Z" fill="#FFD76A" stroke="#25233A" stroke-width="4" stroke-linejoin="round"/>
+<g fill="none" stroke="#25233A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+<polygon points="80,226 110,218.5 140,226 110,233.5" fill="#FF9F1C" stroke="none"/><polygon points="110,233.5 140,226 170,233.5 140,241" fill="#FFFFFF" stroke="none"/><polygon points="140,241 170,233.5 200,241 170,248.5" fill="#FF9F1C" stroke="none"/><polygon points="170,248.5 200,241 230,248.5 200,256" fill="#FFFFFF" stroke="none"/><polygon points="110,218.5 140,211 170,218.5 140,226" fill="#FFFFFF" stroke="none"/><polygon points="140,226 170,218.5 200,226 170,233.5" fill="#FF9F1C" stroke="none"/><polygon points="170,233.5 200,226 230,233.5 200,241" fill="#FFFFFF" stroke="none"/><polygon points="200,241 230,233.5 260,241 230,248.5" fill="#FF9F1C" stroke="none"/><polygon points="140,211 170,203.5 200,211 170,218.5" fill="#FF9F1C" stroke="none"/><polygon points="170,218.5 200,211 230,218.5 200,226" fill="#FFFFFF" stroke="none"/><polygon points="200,226 230,218.5 260,226 230,233.5" fill="#FF9F1C" stroke="none"/><polygon points="230,233.5 260,226 290,233.5 260,241" fill="#FFFFFF" stroke="none"/><polygon points="170,203.5 200,196 230,203.5 200,211" fill="#FFFFFF" stroke="none"/><polygon points="200,211 230,203.5 260,211 230,218.5" fill="#FF9F1C" stroke="none"/><polygon points="230,218.5 260,211 290,218.5 260,226" fill="#FFFFFF" stroke="none"/><polygon points="260,226 290,218.5 320,226 290,233.5" fill="#FF9F1C" stroke="none"/><polygon points="80,226 200,196 320,226 200,256"/>
+<line x1="282" y1="226" x2="282" y2="150"/><path d="M282 152L316 164L282 176Z" fill="#FFD76A"/>
+<rect x="160" y="210" width="80" height="18" rx="8" fill="#6554D9"/>
+<path d="M172 214Q174 192 188 182Q178 170 182 160H218Q222 170 212 182Q226 192 228 214Z" fill="#6554D9"/>
+<rect x="174" y="150" width="52" height="14" rx="7" fill="#4636A8"/>
+<circle cx="200" cy="124" r="27" fill="#6554D9"/>
+<path d="M186 114Q190 104 200 102" stroke="#FFFFFF" stroke-width="5"/>
+</g>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A football flying past a flag">
+<defs><clipPath id="ball"><circle cx="200" cy="150" r="60"/></clipPath></defs>
+<rect width="400" height="300" fill="#FFEBD2"/>
+<circle cx="200" cy="140" r="112" fill="#FFDFB9"/>
+<ellipse cx="200" cy="252" rx="140" ry="18" fill="#FFD19C"/>
+<circle cx="56" cy="214" r="5" fill="#FFD19C"/><circle cx="352" cy="58" r="6" fill="#FFD19C"/>
+<path d="M64 58Q66.8 69.2 78 72Q66.8 74.8 64 86Q61.2 74.8 50 72Q61.2 69.2 64 58Z" fill="#FFD76A" stroke="#25233A" stroke-width="4" stroke-linejoin="round"/><path d="M344 186Q346 194 354 196Q346 198 344 206Q342 198 334 196Q342 194 344 186Z" fill="#FFD76A" stroke="#25233A" stroke-width="4" stroke-linejoin="round"/>
+<g fill="none" stroke="#25233A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+
+<path d="M114 120Q96 120 84 130M110 148H70M114 176Q96 176 86 166" stroke-width="5"/>
+<line x1="306" y1="234" x2="306" y2="110"/>
+<path d="M306 112L346 128L306 144Z" fill="#FF7A59"/>
+<circle cx="200" cy="150" r="62" fill="#FFFFFF"/>
+<g clip-path="url(#ball)" stroke="none" fill="#25233A">
+<polygon points="253.8,109.98 231.44,117.24 217.62,98.22 231.44,79.2 253.8,86.46"/><polygon points="254.69,188.8 240.87,169.78 254.69,150.76 277.05,158.02 277.05,181.54"/><polygon points="180,214 193.82,194.98 216.18,202.24 216.18,225.76 193.82,233.02"/><polygon points="132.95,150.76 155.31,158.02 155.31,181.54 132.95,188.8 119.13,169.78"/><polygon points="178.56,86.46 178.56,109.98 156.2,117.24 142.38,98.22 156.2,79.2"/>
+</g>
+<line x1="200" y1="132" x2="200" y2="104" stroke-width="4"/><line x1="217.12" y1="144.44" x2="243.75" y2="135.79" stroke-width="4"/><line x1="210.58" y1="164.56" x2="227.04" y2="187.21" stroke-width="4"/><line x1="189.42" y1="164.56" x2="172.96" y2="187.21" stroke-width="4"/><line x1="182.88" y1="144.44" x2="156.25" y2="135.79" stroke-width="4"/>
+<polygon points="200,130 219.02,143.82 211.76,166.18 188.24,166.18 180.98,143.82" fill="#25233A" stroke="none"/>
+<circle cx="200" cy="150" r="62"/>
+<path d="M164 112Q174 100 190 96" stroke="#DDD9E7" stroke-width="5"/>
+</g>
+</svg>

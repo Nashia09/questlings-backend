@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A drum with drumsticks and music notes">
+
+<rect width="400" height="300" fill="#DDF3F4"/>
+<circle cx="200" cy="140" r="112" fill="#CBECEE"/>
+<ellipse cx="200" cy="252" rx="140" ry="18" fill="#B3E2E5"/>
+<circle cx="56" cy="214" r="5" fill="#B3E2E5"/><circle cx="352" cy="58" r="6" fill="#B3E2E5"/>
+<path d="M64 58Q66.8 69.2 78 72Q66.8 74.8 64 86Q61.2 74.8 50 72Q61.2 69.2 64 58Z" fill="#FFD76A" stroke="#25233A" stroke-width="4" stroke-linejoin="round"/><path d="M344 186Q346 194 354 196Q346 198 344 206Q342 198 334 196Q342 194 344 186Z" fill="#FFD76A" stroke="#25233A" stroke-width="4" stroke-linejoin="round"/>
+<g fill="none" stroke="#25233A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+
+<line x1="140" y1="56" x2="214" y2="132" stroke-width="16"/><line x1="140" y1="56" x2="214" y2="132" stroke="#C98A4B" stroke-width="8"/><line x1="260" y1="56" x2="186" y2="132" stroke-width="16"/><line x1="260" y1="56" x2="186" y2="132" stroke="#C98A4B" stroke-width="8"/>
+<circle cx="138" cy="54" r="10" fill="#FFFFFF"/><circle cx="262" cy="54" r="10" fill="#FFFFFF"/>
+<path d="M130 142V206Q130 228 200 228Q270 228 270 206V142" fill="#1FA7A8"/>
+<polyline points="142,154 160,210 180,160 200,216 220,160 240,210 258,154" stroke="#FFD76A" stroke-width="5"/>
+<path d="M130 206Q130 228 200 228Q270 228 270 206"/>
+<ellipse cx="200" cy="142" rx="70" ry="20" fill="#FFFFFF"/>
+<ellipse cx="200" cy="142" rx="70" ry="20" stroke="#25233A" stroke-width="6"/>
+<ellipse cx="92" cy="132" rx="11" ry="8" transform="rotate(-20 92 132)" fill="#6554D9"/><path d="M102 128V92Q114 96 118 108"/>
+<ellipse cx="300" cy="126" rx="10" ry="7" transform="rotate(-20 300 126)" fill="#FF7A59"/>
+<ellipse cx="332" cy="116" rx="10" ry="7" transform="rotate(-20 332 116)" fill="#FF7A59"/>
+<path d="M309 122V86L341 76V112"/><path d="M309 88L341 78" stroke-width="10"/>
+</g>
+</svg>

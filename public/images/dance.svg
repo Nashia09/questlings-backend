@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A bright trainer dancing with music notes">
+
+<rect width="400" height="300" fill="#DDF3F4"/>
+<circle cx="200" cy="140" r="112" fill="#CBECEE"/>
+<ellipse cx="200" cy="252" rx="140" ry="18" fill="#B3E2E5"/>
+<circle cx="56" cy="214" r="5" fill="#B3E2E5"/><circle cx="352" cy="58" r="6" fill="#B3E2E5"/>
+<path d="M64 58Q66.8 69.2 78 72Q66.8 74.8 64 86Q61.2 74.8 50 72Q61.2 69.2 64 58Z" fill="#FFD76A" stroke="#25233A" stroke-width="4" stroke-linejoin="round"/><path d="M344 186Q346 194 354 196Q346 198 344 206Q342 198 334 196Q342 194 344 186Z" fill="#FFD76A" stroke="#25233A" stroke-width="4" stroke-linejoin="round"/>
+<g fill="none" stroke="#25233A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+
+<path d="M76 152H48M80 176H40M76 200H54" stroke-width="5"/>
+<g transform="rotate(-8 200 182)">
+<path d="M112 198Q108 160 134 150L170 140Q184 164 214 166L258 172Q292 178 294 198Z" fill="#FF7A59"/>
+<path d="M150 178L196 188" stroke="#FFFFFF" stroke-width="6"/>
+<path d="M240 172Q268 176 278 198" stroke="#FFFFFF" stroke-width="5"/>
+<path d="M182 154l-8 10M196 160l-7 11M210 164l-5 11" stroke-width="5"/>
+<path d="M106 196H296Q302 196 302 204V210Q302 218 294 218H112Q104 218 104 210V204Q104 196 112 196Z" fill="#FFFFFF"/>
+<line x1="124" y1="207" x2="284" y2="207" stroke="#DDD9E7" stroke-width="4"/>
+<rect x="116" y="146" width="18" height="22" rx="6" fill="#6554D9"/>
+</g>
+<ellipse cx="256" cy="112" rx="11" ry="8" transform="rotate(-20 256 112)" fill="#6554D9"/><path d="M266 108V72Q278 76 282 88"/><ellipse cx="308" cy="88" rx="11" ry="8" transform="rotate(-20 308 88)" fill="#1FA7A8"/><path d="M318 84V48Q330 52 334 64"/>
+<path d="M196 84Q198.4 93.6 208 96Q198.4 98.4 196 108Q193.6 98.4 184 96Q193.6 93.6 196 84Z" fill="#FFFFFF" stroke="#25233A" stroke-width="4" stroke-linejoin="round"/>
+</g>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="An open storybook with sparkles and a pencil">
+
+<rect width="400" height="300" fill="#DFF5EA"/>
+<circle cx="200" cy="140" r="112" fill="#CDEEDD"/>
+<ellipse cx="200" cy="252" rx="140" ry="18" fill="#B6E5CD"/>
+<circle cx="56" cy="214" r="5" fill="#B6E5CD"/><circle cx="352" cy="58" r="6" fill="#B6E5CD"/>
+<path d="M64 58Q66.8 69.2 78 72Q66.8 74.8 64 86Q61.2 74.8 50 72Q61.2 69.2 64 58Z" fill="#FFD76A" stroke="#25233A" stroke-width="4" stroke-linejoin="round"/><path d="M344 186Q346 194 354 196Q346 198 344 206Q342 198 334 196Q342 194 344 186Z" fill="#FFD76A" stroke="#25233A" stroke-width="4" stroke-linejoin="round"/>
+<g fill="none" stroke="#25233A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+
+<path d="M200 120Q172 86 196 64Q220 46 246 62" stroke="#6554D9" stroke-width="4" stroke-dasharray="2 10"/>
+<path d="M100 206Q150 194 200 212Q250 194 300 206V222Q250 210 200 228Q150 210 100 222Z" fill="#2FA36B"/>
+<path d="M200 212Q160 188 108 198V108Q160 98 200 122Z" fill="#FFFFFF"/>
+<path d="M200 212Q240 188 292 198V108Q240 98 200 122Z" fill="#FFFFFF"/>
+<path d="M124 128Q152 120 184 134" stroke="#DDD9E7" stroke-width="5"/><path d="M216 134Q248 120 276 128" stroke="#DDD9E7" stroke-width="5"/><path d="M124 146Q152 138 184 152" stroke="#DDD9E7" stroke-width="5"/><path d="M216 152Q248 138 276 146" stroke="#DDD9E7" stroke-width="5"/><path d="M124 164Q152 156 184 170" stroke="#DDD9E7" stroke-width="5"/><path d="M216 170Q248 156 276 164" stroke="#DDD9E7" stroke-width="5"/><path d="M124 182Q152 174 184 188" stroke="#DDD9E7" stroke-width="5"/><path d="M216 188Q248 174 276 182" stroke="#DDD9E7" stroke-width="5"/>
+<line x1="200" y1="122" x2="200" y2="212" stroke-width="4"/>
+<g transform="rotate(24 330 150)">
+<rect x="318" y="96" width="24" height="96" rx="4" fill="#FFD76A"/>
+<rect x="318" y="84" width="24" height="18" rx="6" fill="#FF7A59"/>
+<path d="M318 192H342L330 216Z" fill="#FFFFFF"/><path d="M326 208L330 216L334 208Z" fill="#25233A" stroke="none"/>
+</g>
+<path d="M250 48Q252.4 57.6 262 60Q252.4 62.4 250 72Q247.6 62.4 238 60Q247.6 57.6 250 48Z" fill="#FFD76A" stroke="#25233A" stroke-width="4" stroke-linejoin="round"/><path d="M150 61Q151.8 68.2 159 70Q151.8 71.8 150 79Q148.2 71.8 141 70Q148.2 68.2 150 61Z" fill="#FFFFFF" stroke="#25233A" stroke-width="4" stroke-linejoin="round"/>
+</g>
+</svg>

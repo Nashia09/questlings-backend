@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A magnifying glass over a number seven">
+
+<rect width="400" height="300" fill="#DFF5EA"/>
+<circle cx="200" cy="140" r="112" fill="#CDEEDD"/>
+<ellipse cx="200" cy="252" rx="140" ry="18" fill="#B6E5CD"/>
+<circle cx="56" cy="214" r="5" fill="#B6E5CD"/><circle cx="352" cy="58" r="6" fill="#B6E5CD"/>
+<path d="M64 58Q66.8 69.2 78 72Q66.8 74.8 64 86Q61.2 74.8 50 72Q61.2 69.2 64 58Z" fill="#FFD76A" stroke="#25233A" stroke-width="4" stroke-linejoin="round"/><path d="M344 186Q346 194 354 196Q346 198 344 206Q342 198 334 196Q342 194 344 186Z" fill="#FFD76A" stroke="#25233A" stroke-width="4" stroke-linejoin="round"/>
+<g fill="none" stroke="#25233A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+
+<line x1="226" y1="176" x2="278" y2="228" stroke-width="22"/><line x1="226" y1="176" x2="278" y2="228" stroke="#FFD76A" stroke-width="14"/>
+<circle cx="184" cy="132" r="64" fill="#2FA36B"/>
+<circle cx="184" cy="132" r="48" fill="#FFFFFF"/>
+<path d="M164 108H204L178 160" stroke="#6554D9" stroke-width="12"/>
+<path d="M152 112Q156 98 170 92" stroke="#DDD9E7" stroke-width="5"/>
+<path d="M300 66V98M284 82H316" stroke="#FF7A59" stroke-width="8"/>
+<path d="M78 112L98 132M98 112L78 132" stroke="#6554D9" stroke-width="7"/>
+<path d="M306 150H334M306 164H334" stroke="#1FA7A8" stroke-width="7"/>
+</g>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Portrait of Samuel Okafor">
+<rect width="200" height="200" fill="#FFF3C9"/>
+<g fill="none" stroke="#25233A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+
+<path d="M28 204Q32 150 100 146Q168 150 172 204Z" fill="#2FA36B"/>
+<rect x="86" y="120" width="28" height="34" rx="10" fill="#6E4430"/>
+<circle cx="61" cy="98" r="9" fill="#6E4430"/><circle cx="139" cy="98" r="9" fill="#6E4430"/>
+
+<ellipse cx="100" cy="94" rx="40" ry="44" fill="#6E4430"/>
+<path d="M62 84Q62 46 100 46Q138 46 138 84Q130 64 100 62Q70 64 62 84Z" fill="#1E1614"/>
+<path d="M80 84Q86 80 92 84M108 84Q114 80 120 84" stroke-width="4"/>
+<circle cx="86" cy="97" r="5" fill="#25233A" stroke="none"/><circle cx="114" cy="97" r="5" fill="#25233A" stroke="none"/>
+<circle cx="87.6" cy="95.4" r="1.6" fill="#FFFFFF" stroke="none"/><circle cx="115.6" cy="95.4" r="1.6" fill="#FFFFFF" stroke="none"/>
+<circle cx="76" cy="111" r="6" fill="#FF8C7A" fill-opacity="0.4" stroke="none"/><circle cx="124" cy="111" r="6" fill="#FF8C7A" fill-opacity="0.4" stroke="none"/>
+<path d="M89 115Q100 124 111 115" stroke-width="4"/>
+<circle cx="86" cy="97" r="12" stroke-width="4"/><circle cx="114" cy="97" r="12" stroke-width="4"/><path d="M98 96Q100 94 102 96" stroke-width="4"/>
+</g>
+</svg>

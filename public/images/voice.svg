@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A microphone with a speech bubble">
+
+<rect width="400" height="300" fill="#DFF5EA"/>
+<circle cx="200" cy="140" r="112" fill="#CDEEDD"/>
+<ellipse cx="200" cy="252" rx="140" ry="18" fill="#B6E5CD"/>
+<circle cx="56" cy="214" r="5" fill="#B6E5CD"/><circle cx="352" cy="58" r="6" fill="#B6E5CD"/>
+<path d="M64 58Q66.8 69.2 78 72Q66.8 74.8 64 86Q61.2 74.8 50 72Q61.2 69.2 64 58Z" fill="#FFD76A" stroke="#25233A" stroke-width="4" stroke-linejoin="round"/><path d="M344 186Q346 194 354 196Q346 198 344 206Q342 198 334 196Q342 194 344 186Z" fill="#FFD76A" stroke="#25233A" stroke-width="4" stroke-linejoin="round"/>
+<g fill="none" stroke="#25233A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+
+<path d="M150 96Q138 112 150 128M132 84Q112 112 132 140" stroke="#2FA36B" stroke-width="6"/>
+<ellipse cx="200" cy="232" rx="40" ry="9" fill="#4636A8"/>
+<line x1="200" y1="178" x2="200" y2="228"/>
+<path d="M164 126V140Q164 178 200 178Q236 178 236 140V126"/>
+<rect x="174" y="60" width="52" height="98" rx="26" fill="#6554D9"/>
+<path d="M180 94H220M178 110H222M180 126H220" stroke="#FFFFFF" stroke-width="4"/>
+<path d="M190 76Q194 70 202 68" stroke="#FFFFFF" stroke-width="4"/>
+<path d="M256 64H326Q340 64 340 78V112Q340 126 326 126H282L262 144L266 126H256Q242 126 242 112V78Q242 64 256 64Z" fill="#FFFFFF"/>
+<path d="M291 108Q270 94 278 84Q286 76 291 86Q296 76 304 84Q312 94 291 108Z" fill="#FF7A59" stroke-width="4"/>
+</g>
+</svg>

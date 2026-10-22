@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Portrait of Jordan Mensah">
+<rect width="200" height="200" fill="#DDF3F4"/>
+<g fill="none" stroke="#25233A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+
+<path d="M28 204Q32 150 100 146Q168 150 172 204Z" fill="#1FA7A8"/>
+<rect x="86" y="120" width="28" height="34" rx="10" fill="#8D5A3B"/>
+<circle cx="61" cy="98" r="9" fill="#8D5A3B"/><circle cx="139" cy="98" r="9" fill="#8D5A3B"/>
+
+<ellipse cx="100" cy="94" rx="40" ry="44" fill="#8D5A3B"/>
+<circle cx="60" cy="80" r="16" fill="#1E1513"/><circle cx="70" cy="62" r="16" fill="#1E1513"/><circle cx="86" cy="50" r="16" fill="#1E1513"/><circle cx="102" cy="46" r="16" fill="#1E1513"/><circle cx="118" cy="50" r="16" fill="#1E1513"/><circle cx="132" cy="62" r="16" fill="#1E1513"/><circle cx="140" cy="80" r="16" fill="#1E1513"/>
+<path d="M80 84Q86 80 92 84M108 84Q114 80 120 84" stroke-width="4"/>
+<circle cx="86" cy="97" r="5" fill="#25233A" stroke="none"/><circle cx="114" cy="97" r="5" fill="#25233A" stroke="none"/>
+<circle cx="87.6" cy="95.4" r="1.6" fill="#FFFFFF" stroke="none"/><circle cx="115.6" cy="95.4" r="1.6" fill="#FFFFFF" stroke="none"/>
+<circle cx="76" cy="111" r="6" fill="#FF8C7A" fill-opacity="0.4" stroke="none"/><circle cx="124" cy="111" r="6" fill="#FF8C7A" fill-opacity="0.4" stroke="none"/>
+<path d="M89 115Q100 124 111 115" stroke-width="4"/>
+
+</g>
+</svg>

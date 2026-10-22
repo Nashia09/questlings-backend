@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A smiling clay creature on a pottery wheel">
+
+<rect width="400" height="300" fill="#FFE6DB"/>
+<circle cx="200" cy="140" r="112" fill="#FFD9C8"/>
+<ellipse cx="200" cy="252" rx="140" ry="18" fill="#FFC9B2"/>
+<circle cx="56" cy="214" r="5" fill="#FFC9B2"/><circle cx="352" cy="58" r="6" fill="#FFC9B2"/>
+<path d="M64 58Q66.8 69.2 78 72Q66.8 74.8 64 86Q61.2 74.8 50 72Q61.2 69.2 64 58Z" fill="#FFD76A" stroke="#25233A" stroke-width="4" stroke-linejoin="round"/><path d="M344 186Q346 194 354 196Q346 198 344 206Q342 198 334 196Q342 194 344 186Z" fill="#FFD76A" stroke="#25233A" stroke-width="4" stroke-linejoin="round"/>
+<g fill="none" stroke="#25233A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+
+<ellipse cx="200" cy="230" rx="100" ry="18" fill="#DDD9E7"/>
+<ellipse cx="200" cy="226" rx="70" ry="10" fill="#FFFFFF" stroke="none"/>
+<circle cx="110" cy="214" r="11" fill="#E8875B"/><circle cx="292" cy="216" r="8" fill="#6554D9"/>
+<path d="M152 182Q132 176 126 194"/><path d="M248 182Q268 176 274 194"/>
+<path d="M150 222Q128 176 152 140Q166 116 200 116Q234 116 248 140Q272 176 250 222Z" fill="#E8875B"/>
+<path d="M186 116Q182 94 200 90Q218 88 216 104" stroke-width="6"/>
+<path d="M148 200Q200 214 252 200" stroke="#FFD76A" stroke-width="7"/>
+<circle cx="182" cy="160" r="8" fill="#25233A" stroke="none"/><circle cx="218" cy="160" r="8" fill="#25233A" stroke="none"/><circle cx="185" cy="157" r="2.56" fill="#FFFFFF" stroke="none"/><circle cx="221" cy="157" r="2.56" fill="#FFFFFF" stroke="none"/>
+<circle cx="168" cy="178" r="6" fill="#FF8C7A" fill-opacity="0.5" stroke="none"/><circle cx="232" cy="178" r="6" fill="#FF8C7A" fill-opacity="0.5" stroke="none"/>
+<path d="M189 180Q200 190 211 180"/>
+</g>
+</svg>

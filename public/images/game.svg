@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A laptop showing a little platform game">
+<defs><clipPath id="scr"><rect x="128" y="80" width="144" height="92" rx="8"/></clipPath></defs>
+<rect width="400" height="300" fill="#EEE9FF"/>
+<circle cx="200" cy="140" r="112" fill="#E2DAFF"/>
+<ellipse cx="200" cy="252" rx="140" ry="18" fill="#D5CAFF"/>
+<circle cx="56" cy="214" r="5" fill="#D5CAFF"/><circle cx="352" cy="58" r="6" fill="#D5CAFF"/>
+<path d="M64 58Q66.8 69.2 78 72Q66.8 74.8 64 86Q61.2 74.8 50 72Q61.2 69.2 64 58Z" fill="#FFD76A" stroke="#25233A" stroke-width="4" stroke-linejoin="round"/><path d="M344 186Q346 194 354 196Q346 198 344 206Q342 198 334 196Q342 194 344 186Z" fill="#FFD76A" stroke="#25233A" stroke-width="4" stroke-linejoin="round"/>
+<g fill="none" stroke="#25233A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+
+<rect x="112" y="64" width="176" height="126" rx="16" fill="#FFFFFF"/>
+<rect x="128" y="80" width="144" height="92" rx="8" fill="#2E2A4F" stroke="none"/>
+<rect x="128" y="154" width="144" height="18" fill="#2FA36B" stroke="none" clip-path="url(#scr)"/>
+<rect x="208" y="122" width="44" height="10" rx="4" fill="#2FA36B" stroke="none"/>
+<path d="M164 124Q188 88 214 116" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="3 7"/>
+<circle cx="230" cy="104" r="6" fill="#FFD76A" stroke="none"/><circle cx="248" cy="94" r="4" fill="#FFD76A" stroke="none"/>
+<circle cx="146" cy="96" r="2" fill="#FFFFFF" stroke="none"/><circle cx="196" cy="92" r="2" fill="#FFFFFF" stroke="none"/><circle cx="260" cy="140" r="2" fill="#FFFFFF" stroke="none"/>
+<rect x="148" y="128" width="22" height="26" rx="6" fill="#FF7A59" stroke="none"/>
+<rect x="160" y="135" width="5" height="6" rx="2" fill="#2E2A4F" stroke="none"/>
+<path d="M100 190H300L290 220Q288 226 280 226H120Q112 226 110 220Z" fill="#6554D9"/>
+<rect x="178" y="204" width="44" height="8" rx="4" fill="#4636A8" stroke="none"/>
+<circle cx="302" cy="70" r="28" fill="#FFD76A"/>
+<polyline points="294,60 284,70 294,80" stroke-width="5"/><polyline points="310,60 320,70 310,80" stroke-width="5"/>
+<line x1="305" y1="58" x2="299" y2="82" stroke-width="5"/>
+</g>
+</svg>
