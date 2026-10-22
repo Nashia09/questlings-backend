@@ -1,0 +1,125 @@
+import { ObjectId } from 'mongodb';
+import { HttpError } from './errors.js';
+
+export const WORLDS = ['inventor', 'creator', 'rhythm', 'champion', 'discovery'];
+
+// pending: order saved, lesson spaces not yet updated.
+// confirmed: the frontend updated every lesson's spaces, so the booking is complete.
+export const ORDER_STATUSES = ['pending', 'confirmed', 'cancelled'];
+export const COMPLETED_STATUSES = ['confirmed'];
+
+// Checkout rules from the brief: name is letters only, phone is digits only.
+export const NAME_PATTERN = /^[A-Za-z]+$/;
+export const PHONE_PATTERN = /^[0-9]+$/;
+
+const TEXT_FIELDS = { title: 80, topic: 40, location: 40, description: 240 };
+const IMAGE_PATTERN = /^[\w-]+\.(svg|png|jpe?g|webp)$/;
+const EDITABLE_LESSON_FIELDS = [...Object.keys(TEXT_FIELDS), 'price', 'space', 'world', 'image', 'teacherId'];
+
+function isPlainObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+export function parseObjectId(value, label = 'id') {
+  if (typeof value !== 'string' || !/^[a-f\d]{24}$/i.test(value)) {
+    throw new HttpError(400, `${label} must be a 24-character MongoDB id`);
+  }
+  return new ObjectId(value);
+}
+
+// PUT /lessons/:id accepts any mix of editable fields, each set to its new value.
+export function validateLessonUpdate(body) {
+  if (!isPlainObject(body) || Object.keys(body).length === 0) {
+    throw new HttpError(400, `Send a JSON object with at least one of: ${EDITABLE_LESSON_FIELDS.join(', ')}`);
+  }
+
+  const unknown = Object.keys(body).filter((key) => !EDITABLE_LESSON_FIELDS.includes(key));
+  if (unknown.length) {
+    throw new HttpError(400, `These fields cannot be updated: ${unknown.join(', ')}`);
+  }
+
+  const changes = {};
+
+  for (const [field, maxLength] of Object.entries(TEXT_FIELDS)) {
+    if (!(field in body)) continue;
+    const value = typeof body[field] === 'string' ? body[field].trim() : '';
+    if (!value || value.length > maxLength) {
+      throw new HttpError(400, `${field} must be text between 1 and ${maxLength} characters`);
+    }
+    changes[field] = value;
+  }
+
+  if ('price' in body) {
+    if (typeof body.price !== 'number' || !Number.isFinite(body.price) || body.price < 0 || body.price > 1000) {
+      throw new HttpError(400, 'price must be a number from 0 to 1000');
+    }
+    changes.price = Math.round(body.price * 100) / 100;
+  }
+
+  if ('space' in body) {
+    if (!Number.isInteger(body.space) || body.space < 0 || body.space > 100) {
+      throw new HttpError(400, 'space must be a whole number from 0 to 100');
+    }
+    changes.space = body.space;
+  }
+
+  if ('world' in body) {
+    if (!WORLDS.includes(body.world)) {
+      throw new HttpError(400, `world must be one of: ${WORLDS.join(', ')}`);
+    }
+    changes.world = body.world;
+  }
+
+  if ('image' in body) {
+    if (typeof body.image !== 'string' || !IMAGE_PATTERN.test(body.image)) {
+      throw new HttpError(400, 'image must be a file name such as robot.svg');
+    }
+    changes.image = body.image;
+  }
+
+  if ('teacherId' in body) {
+    changes.teacherId = parseObjectId(body.teacherId, 'teacherId');
+  }
+
+  return changes;
+}
+
+// POST /orders: { name, phone, items: [{ lessonId, quantity }] }
+export function validateOrder(body) {
+  if (!isPlainObject(body)) throw new HttpError(400, 'Send the order as a JSON object');
+
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
+  const errors = {};
+
+  if (!NAME_PATTERN.test(name) || name.length > 50) errors.name = 'Name must be letters only';
+  if (!PHONE_PATTERN.test(phone) || phone.length > 15) errors.phone = 'Phone must be digits only, sent as a string';
+  if (!Array.isArray(body.items) || body.items.length === 0) errors.items = 'Add at least one lesson';
+
+  if (Object.keys(errors).length) {
+    throw new HttpError(400, 'Please check the order details', errors);
+  }
+
+  const seen = new Set();
+  const items = body.items.map((item, index) => {
+    const lessonId = parseObjectId(item?.lessonId, `items[${index}].lessonId`);
+    if (seen.has(lessonId.toString())) {
+      throw new HttpError(400, 'List each lesson once and use quantity for extra spaces');
+    }
+    seen.add(lessonId.toString());
+
+    if (!Number.isInteger(item.quantity) || item.quantity < 1) {
+      throw new HttpError(400, `items[${index}].quantity must be a whole number of at least 1`);
+    }
+    return { lessonId, quantity: item.quantity };
+  });
+
+  return { name, phone, items };
+}
+
+export function validateOrderStatus(body) {
+  if (!isPlainObject(body) || !ORDER_STATUSES.includes(body.status)) {
+    throw new HttpError(400, `status must be one of: ${ORDER_STATUSES.join(', ')}`);
+  }
+  return body.status;
+}
