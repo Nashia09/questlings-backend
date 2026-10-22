@@ -18,7 +18,10 @@ ordersRouter.post('/', async (req, res) => {
     const lesson = lessonsById.get(lessonId.toString());
     if (!lesson) throw new HttpError(404, `Lesson ${lessonId} no longer exists`);
     if (quantity > lesson.space) {
-      throw new HttpError(409, `Only ${lesson.space} spaces left in ${lesson.title}`);
+      const message = lesson.space === 0
+        ? `${lesson.title} is fully booked`
+        : `Only ${lesson.space} ${lesson.space === 1 ? 'space' : 'spaces'} left in ${lesson.title}`;
+      throw new HttpError(409, message);
     }
     // Copy the title and price so the order still makes sense if the lesson changes later.
     return { lessonId, title: lesson.title, price: lesson.price, quantity };
