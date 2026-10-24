@@ -34,6 +34,8 @@ ordersRouter.post('/', async (req, res) => {
     items: orderItems,
     total: Math.round(total * 100) / 100,
     status: 'pending',
+    paymentStatus: 'unpaid', // becomes 'paid' after Stripe checkout (see routes/payments.js)
+    userId: req.user ? req.user._id : null, // guests can book too; a signed-in parent owns the order
     createdAt: new Date(),
   };
 
