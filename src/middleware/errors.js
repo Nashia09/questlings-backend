@@ -1,3 +1,5 @@
+import { HttpError } from '../errors.js';
+
 // Any request that did not match a route.
 export function notFound(req, res) {
   res.status(404).json({ error: `No route for ${req.method} ${req.path}` });
@@ -11,10 +13,13 @@ export function errorHandler(err, req, res, next) {
   }
 
   const status = err.status ?? 500;
-  if (status >= 500) console.error(err);
+  // HttpErrors are thrown on purpose with a message meant for the user (even 502/503).
+  // Anything else at 500+ is an unexpected crash: log it, and keep the details private.
+  const expected = err instanceof HttpError || status < 500;
+  if (!expected) console.error(err);
 
   res.status(status).json({
-    error: status >= 500 ? 'Something went wrong on the server' : err.message,
+    error: expected ? err.message : 'Something went wrong on the server',
     ...(err.details && { details: err.details }),
   });
 }
