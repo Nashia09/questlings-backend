@@ -3,11 +3,15 @@ import { config } from './config.js';
 import { logger } from './middleware/logger.js';
 import { cors } from './middleware/cors.js';
 import { images } from './middleware/images.js';
+import { optionalAuth } from './middleware/auth.js';
 import { notFound, errorHandler } from './middleware/errors.js';
 import { lessonsRouter } from './routes/lessons.js';
 import { teachersRouter } from './routes/teachers.js';
 import { ordersRouter } from './routes/orders.js';
 import { enrolmentRouter } from './routes/enrolment.js';
+import { authRouter } from './routes/auth.js';
+import { paymentsRouter } from './routes/payments.js';
+import { accountRouter } from './routes/account.js';
 
 export function createApp() {
   const app = express();
@@ -17,6 +21,7 @@ export function createApp() {
   app.use(logger);
   app.use(cors(config.allowedOrigins));
   app.use(express.json({ limit: '20kb' }));
+  app.use(optionalAuth); // sets req.user when a valid login token is sent
 
   app.get('/', (req, res) => {
     res.json({
@@ -24,11 +29,18 @@ export function createApp() {
       routes: [
         'GET /lessons?search=&teacherId=&world=',
         'GET /lessons/:id',
+        'GET /lessons/:id/sessions',
         'PUT /lessons/:id',
         'GET /teachers',
         'POST /orders',
         'PUT /orders/:id',
         'GET /enrolment/:lessonid',
+        'POST /auth/register',
+        'POST /auth/login',
+        'GET /auth/me',
+        'GET /account/orders',
+        'POST /payments/checkout',
+        'GET /payments/verify?session_id=',
         'GET /images/:file',
       ],
     });
@@ -39,6 +51,9 @@ export function createApp() {
   app.use('/teachers', teachersRouter);
   app.use('/orders', ordersRouter);
   app.use('/enrolment', enrolmentRouter);
+  app.use('/auth', authRouter);
+  app.use('/account', accountRouter);
+  app.use('/payments', paymentsRouter);
 
   app.use(notFound);
   app.use(errorHandler);
