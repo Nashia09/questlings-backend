@@ -117,6 +117,39 @@ export function validateOrder(body) {
   return { name, phone, items };
 }
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function readEmail(body) {
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+  return EMAIL_PATTERN.test(email) && email.length <= 254 ? email : null;
+}
+
+// POST /auth/register: { name, email, password }
+export function validateRegistration(body) {
+  if (!isPlainObject(body)) throw new HttpError(400, 'Send your details as a JSON object');
+
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const email = readEmail(body);
+  const password = typeof body.password === 'string' ? body.password : '';
+  const errors = {};
+
+  if (!name || name.length > 60) errors.name = 'Enter your name';
+  if (!email) errors.email = 'Enter a valid email address';
+  if (password.length < 8 || password.length > 128) errors.password = 'Use at least 8 characters';
+
+  if (Object.keys(errors).length) throw new HttpError(400, 'Please check your details', errors);
+  return { name, email, password };
+}
+
+// POST /auth/login: { email, password }
+export function validateLogin(body) {
+  if (!isPlainObject(body)) throw new HttpError(400, 'Send your details as a JSON object');
+  const email = readEmail(body);
+  const password = typeof body.password === 'string' ? body.password : '';
+  if (!email || !password) throw new HttpError(400, 'Enter your email and password');
+  return { email, password };
+}
+
 export function validateOrderStatus(body) {
   if (!isPlainObject(body) || !ORDER_STATUSES.includes(body.status)) {
     throw new HttpError(400, `status must be one of: ${ORDER_STATUSES.join(', ')}`);
