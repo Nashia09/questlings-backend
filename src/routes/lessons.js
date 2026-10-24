@@ -2,8 +2,11 @@ import { Router } from 'express';
 import { collection } from '../db.js';
 import { HttpError } from '../errors.js';
 import { WORLDS, parseObjectId, validateLessonUpdate } from '../validation.js';
+import { getLessonSessions } from './sessions.js';
 
 export const lessonsRouter = Router();
+
+lessonsRouter.get('/:id/sessions', getLessonSessions);
 
 // Makes user text safe to use inside a regular expression ("C++" should not break the search).
 function escapeRegex(text) {
