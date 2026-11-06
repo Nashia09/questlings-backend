@@ -55,7 +55,7 @@ export const lessons = [
     location: 'Hendon',
     price: 35,
     description: 'Build a little robot that rolls, beeps and follows a line.',
-    image: 'robot.svg',
+    image: 'robot.jpg',
     teacher: 'maya',
   },
   {
@@ -65,7 +65,7 @@ export const lessons = [
     location: 'Colindale',
     price: 30,
     description: 'Design a hero, add some rules and play the game you made.',
-    image: 'game.svg',
+    image: 'game.jpg',
     teacher: 'maya',
   },
   {
@@ -75,7 +75,7 @@ export const lessons = [
     location: 'Brent Cross',
     price: 28,
     description: 'Fizz, float and freeze things in safe, hands-on experiments.',
-    image: 'science.svg',
+    image: 'science.jpg',
     teacher: 'samuel',
   },
   {
@@ -85,7 +85,7 @@ export const lessons = [
     location: 'Hendon',
     price: 25,
     description: 'Mix bold colours and paint a world nobody has seen before.',
-    image: 'paint.svg',
+    image: 'paint.jpg',
     teacher: 'lena',
   },
   {
@@ -95,7 +95,7 @@ export const lessons = [
     location: 'Golders Green',
     price: 32,
     description: 'Pinch, roll and glaze a little creature to take home.',
-    image: 'clay.svg',
+    image: 'clay.jpg',
     teacher: 'lena',
   },
   {
@@ -105,7 +105,7 @@ export const lessons = [
     location: 'Colindale',
     price: 30,
     description: 'Try drums, keys and ukulele, then jam together as a band.',
-    image: 'music.svg',
+    image: 'music.jpg',
     teacher: 'jordan',
   },
   {
@@ -115,7 +115,7 @@ export const lessons = [
     location: 'Hendon',
     price: 24,
     description: 'Learn a short routine and invent a few moves of your own.',
-    image: 'dance.svg',
+    image: 'dance.jpg',
     teacher: 'jordan',
   },
   {
@@ -125,7 +125,7 @@ export const lessons = [
     location: 'Brent Cross',
     price: 22,
     description: 'Dribble, pass and shoot through playful team challenges.',
-    image: 'football.svg',
+    image: 'football.jpg',
     teacher: 'ben',
   },
   {
@@ -135,7 +135,7 @@ export const lessons = [
     location: 'Golders Green',
     price: 20,
     description: 'Meet every piece and plan your first clever checkmate.',
-    image: 'chess.svg',
+    image: 'chess.jpg',
     teacher: 'ben',
   },
   {
@@ -145,7 +145,7 @@ export const lessons = [
     location: 'Colindale',
     price: 26,
     description: 'Crack number puzzles and spot the patterns hiding everywhere.',
-    image: 'numbers.svg',
+    image: 'numbers.jpg',
     teacher: 'samuel',
   },
   {
@@ -155,7 +155,7 @@ export const lessons = [
     location: 'Hendon',
     price: 24,
     description: 'Invent characters and turn a wild idea into a short story.',
-    image: 'story.svg',
+    image: 'story.jpg',
     teacher: 'aisha',
   },
   {
@@ -165,7 +165,7 @@ export const lessons = [
     location: 'Brent Cross',
     price: 28,
     description: 'Practise speaking up with games, props and a friendly crowd.',
-    image: 'voice.svg',
+    image: 'voice.jpg',
     teacher: 'aisha',
   },
 ];
