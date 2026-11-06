@@ -16,6 +16,9 @@ export const config = {
   authSecret: process.env.AUTH_SECRET,
   // Stripe test-mode secret key. Payments are switched off while this is empty.
   stripeSecretKey: process.env.STRIPE_SECRET_KEY || '',
+  // Claude API key for the assistant. Without it the assistant still works, using built-in rules.
+  anthropicApiKey: process.env.ANTHROPIC_API_KEY || '',
+  anthropicModel: process.env.ANTHROPIC_MODEL || 'claude-opus-5-5',
 };
 
 if (!config.mongoUri) {
