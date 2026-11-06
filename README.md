@@ -24,6 +24,10 @@ The API runs on <http://localhost:3000>. Import `postman/Questlings.postman_coll
 | `DB_NAME`         | Database name (default `questlings`)                                 |
 | `PORT`            | Port to listen on (Render sets this itself)                          |
 | `ALLOWED_ORIGINS` | Comma-separated sites allowed to call the API, or `*` for any origin |
+| `AUTH_SECRET`     | Long random string that signs login tokens (required)                |
+| `STRIPE_SECRET_KEY` | Stripe **test** key (`sk_test_…`); payments are off while empty    |
+| `ANTHROPIC_API_KEY` | Claude API key for the assistant; optional (built-in rules without it) |
+| `ANTHROPIC_MODEL` | Claude model for the assistant (default `claude-opus-5-5`)           |
 
 ## Middleware
 
@@ -50,6 +54,8 @@ Every request passes through these in order (see `src/app.js`):
 | PUT    | `/orders/:id`             | Change an order's status, e.g. `{ "status": "confirmed" }`              |
 | GET    | `/enrolment/:lessonid`    | Total spaces purchased for a lesson across confirmed orders             |
 | GET    | `/images/:file`           | Lesson and teacher artwork (`/images/teachers/maya-patel.svg`)          |
+| GET    | `/assistant`              | Whether the assistant is using Claude: `{ "ai": true }`                 |
+| POST   | `/assistant`              | Ask the assistant: `{ "message": "football in Hendon under £25" }`      |
 
 ### Search
 
@@ -74,6 +80,34 @@ The brief uses several words for the same field. This is how they map:
 | subject / topic                   | `topic`   |
 | spaces / space / availability     | `space`   |
 | enrolment ("purchased slots")     | sum of `items.quantity` in confirmed orders |
+
+## The assistant (`POST /assistant`)
+
+The site's voice and text assistant. The browser turns speech into text; this route works out
+what was meant and answers from the **lessons it has just read from MongoDB**.
+
+```json
+{ "message": "Plan for my two kids: Ada loves robots and Sam loves drums, under £70",
+  "lastLessonIds": ["…"], "hasPlan": false, "history": [{ "role": "user", "text": "…" }] }
+```
+
+The answer is `{ reply, action, results, plan, source }`:
+
+- `reply`: one or two sentences, read aloud by the site.
+- `action`: what the site should do, e.g. `{ "type": "navigate", "target": "cart" }`, `{ "type": "add", "lessonIds": […] }`, `{ "type": "sort", "by": "price", "order": "desc" }`, `{ "type": "theme", "theme": "light" }`.
+- `results`: recommended lessons, each with a `reason`.
+- `plan`: a **Quest Plan** (one class per child), with the real total, budget check and the stops it uses.
+- `source`: `rules` or `claude`.
+
+How a message is understood (`src/assistant/`):
+
+1. **Plain commands** (`rules.js`) are answered at once with patterns: "take me to my cart", "add the second one", "dark mode", "sort by price". `lastLessonIds` lets "the second one" refer to the last results shown.
+2. **Requests** go to **Claude** (`claude.js`) when `ANTHROPIC_API_KEY` is set. Claude is called with `fetch` and must answer through one tool (`respond`), so it returns data, not free text. Every lesson id it names is checked against the database; unknown ids and fully booked classes are dropped.
+3. Without a key (or if Claude fails), the **built-in matcher** (`interests.js`, `matching.js`) reads interests ("lego" → Robotics, "drums" → Music), stops, price limits, teachers and worlds from the sentence and ranks the real lessons.
+
+**Quest Planner** (`planner.js`): for several children, Claude or the rules only say what each child likes. The planner then tries every combination of their best classes and picks the one that keeps to the budget, has enough spaces (twins in one class need two), and keeps the school run short: as few stops as possible, close together on the Golders Green → Colindale line. The spoken total is worked out from that plan, never taken from the AI.
+
+The route is rate-limited to 20 requests a minute per visitor (`src/middleware/rate-limit.js`) to protect the Claude API bill. Messages are limited to 500 characters.
 
 ## Checkout flow and its limits
 

@@ -159,6 +159,51 @@
           "request": { "method": "GET", "url": "{{baseUrl}}/images/does-not-exist.png" }
         }
       ]
+    },
+    {
+      "name": "Assistant",
+      "item": [
+        {
+          "name": "Is Claude switched on?",
+          "request": { "method": "GET", "url": "{{baseUrl}}/assistant" }
+        },
+        {
+          "name": "Recommend from interests",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"message\": \"Something sporty in Brent Cross under £25\"\n}" },
+            "url": "{{baseUrl}}/assistant"
+          }
+        },
+        {
+          "name": "Quest Plan for two children",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"message\": \"Plan for my two kids: Ada loves robots and Sam loves drums, under £70\"\n}" },
+            "url": "{{baseUrl}}/assistant"
+          }
+        },
+        {
+          "name": "Navigate by voice",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"message\": \"Take me to my cart\"\n}" },
+            "url": "{{baseUrl}}/assistant"
+          }
+        },
+        {
+          "name": "Missing message (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"message\": \"\"\n}" },
+            "url": "{{baseUrl}}/assistant"
+          }
+        }
+      ]
     }
   ]
 }
