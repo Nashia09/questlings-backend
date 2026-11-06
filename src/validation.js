@@ -156,3 +156,29 @@ export function validateOrderStatus(body) {
   }
   return body.status;
 }
+
+// POST /assistant: { message, lastLessonIds?, hasPlan?, history? }
+// history is the last few turns, [{ role: 'user' | 'assistant', text }], so follow-ups make sense.
+export function validateAssistantRequest(body) {
+  if (!isPlainObject(body)) throw new HttpError(400, 'Send your request as a JSON object');
+
+  const message = typeof body.message === 'string' ? body.message.trim() : '';
+  if (!message || message.length > 500) throw new HttpError(400, 'message must be text between 1 and 500 characters');
+
+  const lastLessonIds = Array.isArray(body.lastLessonIds)
+    ? body.lastLessonIds.filter((id) => typeof id === 'string' && /^[a-f\d]{24}$/i.test(id)).slice(0, 8)
+    : [];
+
+  // Keep turns that alternate user → assistant and end on an assistant turn, as the Claude API expects
+  // (the new message is added after them as the next user turn).
+  const history = [];
+  for (const turn of Array.isArray(body.history) ? body.history.slice(-6) : []) {
+    if (!isPlainObject(turn) || typeof turn.text !== 'string' || !turn.text.trim()) continue;
+    const role = turn.role === 'assistant' ? 'assistant' : turn.role === 'user' ? 'user' : null;
+    const expected = history.length % 2 === 0 ? 'user' : 'assistant';
+    if (role === expected) history.push({ role, content: turn.text.trim().slice(0, 600) });
+  }
+  if (history.length % 2 === 1) history.pop();
+
+  return { message, lastLessonIds, hasPlan: body.hasPlan === true, history };
+}

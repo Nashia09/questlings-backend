@@ -12,10 +12,14 @@ import { enrolmentRouter } from './routes/enrolment.js';
 import { authRouter } from './routes/auth.js';
 import { paymentsRouter } from './routes/payments.js';
 import { accountRouter } from './routes/account.js';
+import { assistantRouter } from './routes/assistant.js';
 
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
+  // Render puts one proxy in front of the app; trusting it makes req.ip the visitor's address
+  // (the assistant's rate limit counts per visitor).
+  app.set('trust proxy', 1);
 
   // Middleware runs top to bottom for every request.
   app.use(logger);
@@ -41,6 +45,8 @@ export function createApp() {
         'GET /account/orders',
         'POST /payments/checkout',
         'GET /payments/verify?session_id=',
+        'GET /assistant',
+        'POST /assistant',
         'GET /images/:file',
       ],
     });
@@ -54,6 +60,7 @@ export function createApp() {
   app.use('/auth', authRouter);
   app.use('/account', accountRouter);
   app.use('/payments', paymentsRouter);
+  app.use('/assistant', assistantRouter);
 
   app.use(notFound);
   app.use(errorHandler);
