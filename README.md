@@ -14,6 +14,7 @@ npm install
 cp .env.example .env     # then paste your Atlas connection string into MONGODB_URI
 npm run seed             # resets lessons, teachers and orders to the starting catalogue
 npm run dev              # restarts on file changes; use `npm start` in production
+npm run make-admin -- you@example.com   # give an existing account the admin role
 ```
 
 The API runs on <http://localhost:3000>. Import `postman/Questlings.postman_collection.json` into Postman to try every route.
@@ -61,6 +62,11 @@ Every request passes through these in order (see `src/app.js`):
 | POST   | `/account/orders/claim`   | Add a guest booking to the account `{ reference, phone }`               |
 | PUT    | `/account/profile`        | Save onboarding answers `{ children, stops, maxPrice }`                  |
 | GET    | `/account/recommendations`| Classes picked for each child from the profile, plus a Quest Plan        |
+| GET    | `/admin/overview`         | Admin: totals, how full each class is, interests, recent bookings        |
+| GET    | `/admin/orders?status=&q=`| Admin: bookings filtered by status, searched by name, phone, reference or class |
+| PUT    | `/admin/orders/:id/cancel`| Admin: cancel a booking; a confirmed one gives its spaces back           |
+| POST   | `/admin/lessons`          | Admin: add a class (every field required)                               |
+| PUT    | `/admin/lessons/:id`      | Admin: edit a class                                                     |
 | GET    | `/assistant`              | Whether the assistant is using Claude: `{ "ai": true }`                 |
 | POST   | `/assistant`              | Ask the assistant: `{ "message": "football in Hendon under £25" }`      |
 
@@ -97,6 +103,16 @@ Accounts are optional; guest checkout works exactly as the brief describes.
 - An order placed while signed in is saved with the parent's `userId`, so it appears in `GET /account/orders`.
 - A booking made as a guest can be added later with `POST /account/orders/claim`: the 6-character reference from the confirmation **and** the phone number on the booking must both match, and the booking must not belong to anyone yet.
 - Sign-in and sign-up are limited to 20 attempts per visitor every 15 minutes, and claims to 10, so passwords and references can't be guessed by brute force. Wrong email and wrong password get the same message, so emails can't be probed.
+
+## Admin
+
+Admins are ordinary accounts with `role: "admin"`, set with `npm run make-admin -- email`. There is
+no API route that changes a role, so nobody can make themselves an admin from the website.
+Every `/admin` route runs `requireAdmin`: 401 when signed out, 403 for a parent.
+
+- **Overview** uses aggregation pipelines: spaces sold and revenue per class (`$unwind` the items of confirmed orders, `$group` by lesson), totals and the paid share, and what children enjoy (`$unwind` onboarding profiles). A class's capacity is its spaces left plus the spaces sold.
+- **Cancelling** sets the status first, in one `findOneAndUpdate` that skips cancelled bookings, then returns the spaces with `$inc`. So a booking can never give its spaces back twice, even if cancel is pressed twice.
+- **Classes** are added and edited with the same validation as `PUT /lessons/:id`. (That public route stays open because the brief's checkout uses it to update spaces.)
 
 ## Onboarding and personal picks
 

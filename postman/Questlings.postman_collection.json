@@ -227,6 +227,32 @@
           }
         }
       ]
+    },
+    {
+      "name": "Admin (token of an account made admin with npm run make-admin)",
+      "item": [
+        {
+          "name": "Overview",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/admin/overview" }
+        },
+        {
+          "name": "Confirmed bookings matching \"ada\"",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/admin/orders?status=confirmed&q=ada" }
+        },
+        {
+          "name": "Cancel a booking",
+          "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/admin/orders/{{orderId}}/cancel" }
+        },
+        {
+          "name": "Edit a class",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"price\": 32\n}" },
+            "url": "{{baseUrl}}/admin/lessons/{{lessonId}}"
+          }
+        }
+      ]
     }
   ]
 }
