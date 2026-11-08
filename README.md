@@ -54,6 +54,11 @@ Every request passes through these in order (see `src/app.js`):
 | PUT    | `/orders/:id`             | Change an order's status, e.g. `{ "status": "confirmed" }`              |
 | GET    | `/enrolment/:lessonid`    | Total spaces purchased for a lesson across confirmed orders             |
 | GET    | `/images/:file`           | Lesson and teacher artwork (`/images/teachers/maya-patel.svg`)          |
+| POST   | `/auth/register`          | Create a parent account `{ name, email, password }` → `{ token, user }`  |
+| POST   | `/auth/login`             | Sign in `{ email, password }` → `{ token, user }`                       |
+| GET    | `/auth/me`                | The signed-in parent (send `Authorization: Bearer <token>`)             |
+| GET    | `/account/orders`         | The signed-in parent's confirmed bookings, newest first                 |
+| POST   | `/account/orders/claim`   | Add a guest booking to the account `{ reference, phone }`               |
 | GET    | `/assistant`              | Whether the assistant is using Claude: `{ "ai": true }`                 |
 | POST   | `/assistant`              | Ask the assistant: `{ "message": "football in Hendon under £25" }`      |
 
@@ -80,6 +85,16 @@ The brief uses several words for the same field. This is how they map:
 | subject / topic                   | `topic`   |
 | spaces / space / availability     | `space`   |
 | enrolment ("purchased slots")     | sum of `items.quantity` in confirmed orders |
+
+## Accounts
+
+Accounts are optional; guest checkout works exactly as the brief describes.
+
+- Passwords are hashed with **scrypt** (Node's built-in `crypto`), each with its own random salt. Only the hash is stored.
+- Signing in returns a **signed token** (`payload.signature`, HMAC-SHA256 with `AUTH_SECRET`, valid for 7 days). The site sends it as `Authorization: Bearer <token>`; `optionalAuth` checks it on every request.
+- An order placed while signed in is saved with the parent's `userId`, so it appears in `GET /account/orders`.
+- A booking made as a guest can be added later with `POST /account/orders/claim`: the 6-character reference from the confirmation **and** the phone number on the booking must both match, and the booking must not belong to anyone yet.
+- Sign-in and sign-up are limited to 20 attempts per visitor every 15 minutes, and claims to 10, so passwords and references can't be guessed by brute force. Wrong email and wrong password get the same message, so emails can't be probed.
 
 ## The assistant (`POST /assistant`)
 
