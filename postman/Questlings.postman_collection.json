@@ -8,7 +8,8 @@
     { "key": "baseUrl", "value": "http://localhost:3000" },
     { "key": "lessonId", "value": "" },
     { "key": "teacherId", "value": "" },
-    { "key": "orderId", "value": "" }
+    { "key": "orderId", "value": "" },
+    { "key": "token", "value": "" }
   ],
   "item": [
     {
@@ -201,6 +202,28 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": { "mode": "raw", "raw": "{\n  \"message\": \"\"\n}" },
             "url": "{{baseUrl}}/assistant"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Account (send Authorization: Bearer <token> from /auth/login)",
+      "item": [
+        {
+          "name": "Save onboarding profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"children\": [\n    { \"name\": \"Ada\", \"interests\": [\"Robotics\", \"Art\"], \"notes\": \"loves slime\" },\n    { \"name\": \"Sam\", \"interests\": [\"Music\"] }\n  ],\n  \"stops\": [\"Hendon\"],\n  \"maxPrice\": 30\n}" },
+            "url": "{{baseUrl}}/account/profile"
+          }
+        },
+        {
+          "name": "Personal recommendations",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/account/recommendations"
           }
         }
       ]

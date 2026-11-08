@@ -59,6 +59,8 @@ Every request passes through these in order (see `src/app.js`):
 | GET    | `/auth/me`                | The signed-in parent (send `Authorization: Bearer <token>`)             |
 | GET    | `/account/orders`         | The signed-in parent's confirmed bookings, newest first                 |
 | POST   | `/account/orders/claim`   | Add a guest booking to the account `{ reference, phone }`               |
+| PUT    | `/account/profile`        | Save onboarding answers `{ children, stops, maxPrice }`                  |
+| GET    | `/account/recommendations`| Classes picked for each child from the profile, plus a Quest Plan        |
 | GET    | `/assistant`              | Whether the assistant is using Claude: `{ "ai": true }`                 |
 | POST   | `/assistant`              | Ask the assistant: `{ "message": "football in Hendon under £25" }`      |
 
@@ -95,6 +97,21 @@ Accounts are optional; guest checkout works exactly as the brief describes.
 - An order placed while signed in is saved with the parent's `userId`, so it appears in `GET /account/orders`.
 - A booking made as a guest can be added later with `POST /account/orders/claim`: the 6-character reference from the confirmation **and** the phone number on the booking must both match, and the booking must not belong to anyone yet.
 - Sign-in and sign-up are limited to 20 attempts per visitor every 15 minutes, and claims to 10, so passwords and references can't be guessed by brute force. Wrong email and wrong password get the same message, so emails can't be probed.
+
+## Onboarding and personal picks
+
+After signing up, parents answer four short questions. `PUT /account/profile` saves them on the user:
+
+```json
+{ "children": [{ "name": "Ada", "interests": ["Robotics", "Art"], "notes": "loves slime" }],
+  "stops": ["Hendon"], "maxPrice": 30 }
+```
+
+Interests and stops are checked against the topics and locations that really exist in the lessons collection, so nothing made-up can be saved. Names are optional.
+
+`GET /account/recommendations` (`src/assistant/personal.js`) works out, for each child: the classes in the topics they enjoy, plus topics found in the "anything else?" note ("slime" → Science, using the assistant's interest words). Classes at the parent's stops come first, then cheaper ones. Classes over the price limit or with no spaces are left out, and a note says why an interest has no pick ("Little Robot Builders is £35, above your £30 limit"). With two or more children, the Quest Planner adds one class each with the fewest stops.
+
+The assistant uses the profile too: a signed-in parent asking "what do you recommend for my kids?" gets these picks.
 
 ## The assistant (`POST /assistant`)
 
