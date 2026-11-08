@@ -3,12 +3,16 @@ import { collection } from '../db.js';
 import { HttpError } from '../errors.js';
 import { checkPassword, createToken, hashPassword, publicUser } from '../auth.js';
 import { requireAuth } from '../middleware/auth.js';
+import { rateLimit } from '../middleware/rate-limit.js';
 import { validateLogin, validateRegistration } from '../validation.js';
 
 export const authRouter = Router();
 
+// Slows down password guessing: 20 sign-in or sign-up attempts per visitor every 15 minutes.
+const attempts = rateLimit({ windowMs: 15 * 60_000, max: 20, message: 'Too many attempts. Please wait a few minutes and try again.' });
+
 // POST /auth/register { name, email, password } → { token, user }
-authRouter.post('/register', async (req, res) => {
+authRouter.post('/register', attempts, async (req, res) => {
   const { name, email, password } = validateRegistration(req.body);
 
   if (await collection('users').findOne({ email })) {
@@ -23,7 +27,7 @@ authRouter.post('/register', async (req, res) => {
 });
 
 // POST /auth/login { email, password } → { token, user }
-authRouter.post('/login', async (req, res) => {
+authRouter.post('/login', attempts, async (req, res) => {
   const { email, password } = validateLogin(req.body);
   const user = await collection('users').findOne({ email });
 
