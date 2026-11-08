@@ -7,7 +7,7 @@
 // Answer shape: { reply, action, results: [{ lesson, reason }], plan, source }
 //   action: null | { type: 'navigate', target } | { type: 'open', lessonId } | { type: 'add', lessonIds }
 //           | { type: 'add_plan' } | { type: 'sort', by, order } | { type: 'theme', theme }
-//           | { type: 'scroll', direction } | { type: 'cart_summary' } | { type: 'close' }
+//           | { type: 'scroll', direction } | { type: 'cart_summary' } | { type: 'sign_out' } | { type: 'close' }
 import { collection } from '../db.js';
 import { askClaude, claudeEnabled } from './claude.js';
 import { candidatesFor, fullFor, recommend } from './matching.js';

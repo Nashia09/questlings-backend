@@ -6,7 +6,7 @@
 import { findInterests } from './interests.js';
 
 export const STOPS = ['Golders Green', 'Brent Cross', 'Hendon', 'Colindale']; // in order along the line
-export const NAV_TARGETS = ['home', 'cart', 'stops', 'worlds', 'classes', 'how', 'why', 'guides', 'book'];
+export const NAV_TARGETS = ['home', 'cart', 'bookings', 'signin', 'stops', 'worlds', 'classes', 'how', 'why', 'guides', 'book'];
 export const WORLD_NAMES = {
   inventor: 'Inventor Island',
   creator: 'Creator Cove',
@@ -162,11 +162,13 @@ export function findNamedLessons(text, lessons, lastLessonIds = []) {
 // ---------- Plain commands ----------
 
 const NAV_WORDS = [
+  ['how', /\b(how (does )?(it|booking|this) works?|how do i book|steps)\b/],
+  ['bookings', /\b(my (bookings?|orders?|classes)|bookings|booked classes|what have i booked)\b/],
+  ['signin', /\b(sign ?in|log ?in|sign ?up|register|create (an )?account|my account)\b/],
   ['cart', /\b(cart|basket|bag|checkout|check out)\b/],
   ['home', /\b(home|start|beginning|main page|landing|top of the page|top)\b/],
   ['stops', /\b(stops?|neighbourhoods?|near me|nearest|map)\b/],
   ['worlds', /\bworlds?\b/],
-  ['how', /\b(how (it|booking|this) works|how do i book|steps)\b/],
   ['why', /\b(small by design|why questlings|why)\b/],
   ['guides', /\b(guides?|teachers?|tutors?|coaches)\b/],
   ['classes', /\b(all (the )?classes|class list|all lessons|every class|classes|lessons|activities)\b/],
@@ -174,7 +176,7 @@ const NAV_WORDS = [
 ];
 
 const SECTION_NAMES = {
-  home: 'the top', cart: 'your cart', stops: 'the stops', worlds: 'the five worlds', classes: 'all classes',
+  home: 'the top', cart: 'your cart', bookings: 'your bookings', signin: 'sign in', stops: 'the stops', worlds: 'the five worlds', classes: 'all classes',
   how: 'how booking works', why: 'small by design', guides: 'the guides', book: 'the end of the page',
 };
 
@@ -201,6 +203,10 @@ export function readCommand(message, { lessons, lastLessonIds, hasPlan }) {
   if (scroll) {
     const direction = [scroll[1], scroll[2]].includes('up') || scroll[3] === 'previous' ? 'up' : 'down';
     return { reply: direction === 'up' ? 'Scrolling up.' : 'Scrolling down.', action: { type: 'scroll', direction } };
+  }
+
+  if (/\b(sign|log) ?out\b/.test(text)) {
+    return { reply: 'Signing you out.', action: { type: 'sign_out' } };
   }
 
   if (/\b(what's|what is|what have i got|what do i have) in (my|the) (cart|basket)\b|\b(read|tell me) (out )?(my|the) (cart|basket)\b|\bhow much is (my|the) (cart|basket)\b/.test(text)) {
@@ -260,8 +266,10 @@ export function readCommand(message, { lessons, lastLessonIds, hasPlan }) {
   const verb = /\b(go|take me|bring me|show( me)?|open|jump|navigate|back|move|head)\b/.test(text);
   const short = text.split(/\s+/).length <= 3;
   const shopping = /\b(cheap|cheapest|under|below|less than|£|pounds)\b/.test(text);
-  if ((verb || short) && !hasInterests && !shopping) {
-    const target = NAV_WORDS.find(([, pattern]) => pattern.test(text));
+  // Account pages and "how it works" are clear enough without "go to" ("what have I booked?").
+  const target = NAV_WORDS.find(([, pattern]) => pattern.test(text));
+  const clear = target && ['bookings', 'signin', 'how'].includes(target[0]);
+  if ((verb || short || clear) && !hasInterests && !shopping) {
     if (target) {
       return { reply: `Taking you to ${SECTION_NAMES[target[0]]}.`, action: { type: 'navigate', target: target[0] } };
     }
