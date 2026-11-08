@@ -13,6 +13,7 @@ import { authRouter } from './routes/auth.js';
 import { paymentsRouter } from './routes/payments.js';
 import { accountRouter } from './routes/account.js';
 import { assistantRouter } from './routes/assistant.js';
+import { adminRouter } from './routes/admin.js';
 
 export function createApp() {
   const app = express();
@@ -48,6 +49,11 @@ export function createApp() {
         'GET /account/recommendations',
         'POST /payments/checkout',
         'GET /payments/verify?session_id=',
+        'GET /admin/overview (admin)',
+        'GET /admin/orders?status=&q= (admin)',
+        'PUT /admin/orders/:id/cancel (admin)',
+        'POST /admin/lessons (admin)',
+        'PUT /admin/lessons/:id (admin)',
         'GET /assistant',
         'POST /assistant',
         'GET /images/:file',
@@ -64,6 +70,7 @@ export function createApp() {
   app.use('/account', accountRouter);
   app.use('/payments', paymentsRouter);
   app.use('/assistant', assistantRouter);
+  app.use('/admin', adminRouter);
 
   app.use(notFound);
   app.use(errorHandler);

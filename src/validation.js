@@ -84,6 +84,13 @@ export function validateLessonUpdate(body) {
   return changes;
 }
 
+// POST /admin/lessons: a whole new lesson, so every field is required.
+export function validateNewLesson(body) {
+  const missing = EDITABLE_LESSON_FIELDS.filter((field) => !isPlainObject(body) || !(field in body));
+  if (missing.length) throw new HttpError(400, `A new class needs: ${missing.join(', ')}`);
+  return validateLessonUpdate(body);
+}
+
 // POST /orders: { name, phone, items: [{ lessonId, quantity }] }
 export function validateOrder(body) {
   if (!isPlainObject(body)) throw new HttpError(400, 'Send the order as a JSON object');
