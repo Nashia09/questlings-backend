@@ -11,11 +11,12 @@
 import { collection } from '../db.js';
 import { askClaude, claudeEnabled } from './claude.js';
 import { candidatesFor, fullFor, recommend } from './matching.js';
+import { personalPicks } from './personal.js';
 import { buildPlan, planReply } from './planner.js';
 import { NAV_TARGETS, describe, readCommand, readCriteria } from './rules.js';
 
 // Every lesson, with its guide's name, straight from the database.
-async function loadCatalogue() {
+export async function loadCatalogue() {
   const [lessons, teachers] = await Promise.all([
     collection('lessons').find().sort({ title: 1 }).toArray(),
     collection('teachers').find().toArray(),
@@ -27,11 +28,23 @@ async function loadCatalogue() {
   };
 }
 
-export async function answer({ message, lastLessonIds, hasPlan, history }) {
+export async function answer({ message, lastLessonIds, hasPlan, history }, user = null) {
   const { lessons, teachers } = await loadCatalogue();
 
   const command = readCommand(message, { lessons, lastLessonIds, hasPlan });
   if (command) return finish({ results: [], plan: null, ...command, source: 'rules' });
+
+  // "What do you recommend for my kids?" with no interests named: use the onboarding profile.
+  const forMe = /\b(recommend|suggest|what should|ideas|picked for|based on|for (my|our) (kids|children|son|daughter|family)|for (me|us))\b/i.test(message);
+  if (forMe && !readCriteria(message, teachers).interests.length) {
+    if (user?.profile) return finish(fromProfile(user.profile, lessons));
+    if (!claudeEnabled()) {
+      const reply = user
+        ? 'Tell me what your child enjoys, like Lego, drawing or football, or set up your family\'s interests and I\'ll suggest classes for each child.'
+        : 'Tell me what your child enjoys, like Lego, drawing or football. Or sign in and tell us about your family, and I\'ll suggest classes for each child.';
+      return finish({ reply, action: user ? { type: 'navigate', target: 'interests' } : null, results: [], plan: null, source: 'rules' });
+    }
+  }
 
   if (claudeEnabled()) {
     try {
@@ -59,6 +72,17 @@ function fromRules(message, lessons, teachers) {
   }
 
   return { ...recommend(criteria, lessons), action: null, plan: null, source: 'rules' };
+}
+
+// ---------- From the onboarding profile ----------
+
+function fromProfile(profile, lessons) {
+  const { children, plan } = personalPicks(profile, lessons);
+  const results = children.flatMap((child) => child.picks.slice(0, 2).map((pick) => ({ ...pick, reason: `For ${child.name}: ${pick.reason}` })));
+  if (plan) return { reply: `Based on what you told us. ${planReply(plan)}`, action: null, results, plan, source: 'rules' };
+
+  const lines = children.map((child) => (child.picks[0] ? `${child.name}: ${child.picks[0].lesson.title}` : `${child.name}: ${child.notes.join(' ')}`));
+  return { reply: `Based on what you told us. ${lines.join('. ')}.`, action: null, results, plan: null, source: 'rules' };
 }
 
 // ---------- Claude, checked ----------
