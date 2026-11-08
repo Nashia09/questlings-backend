@@ -157,6 +157,19 @@ export function validateOrderStatus(body) {
   return body.status;
 }
 
+// POST /account/orders/claim: { reference, phone }
+// reference is the 6-character booking reference shown on the confirmation (the end of the order id).
+export function validateClaim(body) {
+  if (!isPlainObject(body)) throw new HttpError(400, 'Send the booking reference and phone as a JSON object');
+  const reference = typeof body.reference === 'string' ? body.reference.trim().toLowerCase() : '';
+  const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
+  const errors = {};
+  if (!/^[a-f\d]{6}$/.test(reference)) errors.reference = 'The booking reference is 6 letters and numbers, e.g. 918C38';
+  if (!PHONE_PATTERN.test(phone) || phone.length > 15) errors.phone = 'Phone must be digits only';
+  if (Object.keys(errors).length) throw new HttpError(400, 'Please check the booking details', errors);
+  return { reference, phone };
+}
+
 // POST /assistant: { message, lastLessonIds?, hasPlan?, history? }
 // history is the last few turns, [{ role: 'user' | 'assistant', text }], so follow-ups make sense.
 export function validateAssistantRequest(body) {

@@ -43,6 +43,7 @@ export function createApp() {
         'POST /auth/login',
         'GET /auth/me',
         'GET /account/orders',
+        'POST /account/orders/claim',
         'POST /payments/checkout',
         'GET /payments/verify?session_id=',
         'GET /assistant',
