@@ -157,6 +157,45 @@ export function validateOrderStatus(body) {
   return body.status;
 }
 
+// PUT /account/profile, from onboarding:
+// { children: [{ name, interests: [topic], notes }], stops: [stop], maxPrice: number | null }
+// topics and stops are the ones that exist in the lessons, so nothing made-up can be saved.
+const CHILD_NAME_PATTERN = /^[A-Za-z][A-Za-z' -]{0,29}$/;
+
+export function validateProfile(body, { topics, stops }) {
+  if (!isPlainObject(body)) throw new HttpError(400, 'Send the profile as a JSON object');
+  const errors = {};
+
+  const children = Array.isArray(body.children) ? body.children.slice(0, 5) : [];
+  if (children.length < 1 || children.length > 4) errors.children = 'Add between 1 and 4 children';
+
+  const cleanChildren = children.map((child, i) => {
+    const name = typeof child?.name === 'string' ? child.name.trim() : '';
+    if (name && !CHILD_NAME_PATTERN.test(name)) errors[`children[${i}].name`] = 'Names can use letters, spaces, hyphens and apostrophes';
+    const interests = Array.isArray(child?.interests) ? [...new Set(child.interests)] : [];
+    if (!interests.length || interests.some((topic) => !topics.includes(topic))) {
+      errors[`children[${i}].interests`] = 'Choose at least one interest from the list';
+    }
+    const notes = typeof child?.notes === 'string' ? child.notes.trim().slice(0, 200) : '';
+    return { name: name || null, interests, notes };
+  });
+
+  const chosenStops = Array.isArray(body.stops) ? [...new Set(body.stops)] : [];
+  if (chosenStops.some((stop) => !stops.includes(stop))) errors.stops = 'Choose stops from the list';
+
+  let maxPrice = null;
+  if (body.maxPrice !== null && body.maxPrice !== undefined) {
+    if (typeof body.maxPrice !== 'number' || !Number.isFinite(body.maxPrice) || body.maxPrice <= 0 || body.maxPrice > 1000) {
+      errors.maxPrice = 'maxPrice must be a number of pounds, or null for any price';
+    } else {
+      maxPrice = body.maxPrice;
+    }
+  }
+
+  if (Object.keys(errors).length) throw new HttpError(400, 'Please check the onboarding details', errors);
+  return { children: cleanChildren, stops: chosenStops, maxPrice };
+}
+
 // POST /account/orders/claim: { reference, phone }
 // reference is the 6-character booking reference shown on the confirmation (the end of the order id).
 export function validateClaim(body) {

@@ -58,5 +58,6 @@ export function readToken(token) {
 
 // What the frontend is allowed to see about a user.
 export function publicUser(user) {
-  return { _id: user._id, name: user.name, email: user.email, role: user.role };
+  // profile: what the parent told us in onboarding (children, interests, stops, price), or null.
+  return { _id: user._id, name: user.name, email: user.email, role: user.role, profile: user.profile || null };
 }
