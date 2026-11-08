@@ -18,6 +18,6 @@ assistantRouter.post(
   '/',
   rateLimit({ windowMs: 60_000, max: 20, message: "You're asking very quickly! Please wait a moment." }),
   async (req, res) => {
-    res.json(await answer(validateAssistantRequest(req.body)));
+    res.json(await answer(validateAssistantRequest(req.body), req.user)); // req.user: signed in, or null
   },
 );
