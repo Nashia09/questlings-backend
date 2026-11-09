@@ -12,6 +12,7 @@ import { collection } from '../db.js';
 import { askClaude, claudeEnabled } from './claude.js';
 import { candidatesFor, fullFor, recommend } from './matching.js';
 import { personalPicks } from './personal.js';
+import { streakForUser, streakSentence } from '../streaks.js';
 import { buildPlan, planReply } from './planner.js';
 import { NAV_TARGETS, describe, readCommand, readCriteria } from './rules.js';
 
@@ -30,6 +31,13 @@ export async function loadCatalogue() {
 
 export async function answer({ message, lastLessonIds, hasPlan, history }, user = null) {
   const { lessons, teachers } = await loadCatalogue();
+
+  // "What's my streak?"
+  if (/\bstreaks?\b/i.test(message)) {
+    if (!user) return finish({ reply: 'Sign in to see your weekly streak.', action: { type: 'navigate', target: 'signin' }, results: [], plan: null, source: 'rules' });
+    const streak = await streakForUser(user._id);
+    return finish({ reply: streakSentence(streak), action: { type: 'navigate', target: 'bookings' }, results: [], plan: null, source: 'rules' });
+  }
 
   const command = readCommand(message, { lessons, lastLessonIds, hasPlan });
   if (command) return finish({ results: [], plan: null, ...command, source: 'rules' });
