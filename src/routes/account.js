@@ -7,6 +7,7 @@ import { validateClaim, validateProfile } from '../validation.js';
 import { publicUser } from '../auth.js';
 import { loadCatalogue } from '../assistant/index.js';
 import { personalPicks } from '../assistant/personal.js';
+import { streakForUser, streakSentence } from '../streaks.js';
 
 export const accountRouter = Router();
 
@@ -74,4 +75,11 @@ accountRouter.get('/recommendations', requireAuth, async (req, res) => {
     children: children.map((child) => ({ ...child, picks: child.picks.map((pick) => ({ ...pick, lesson: clean(pick.lesson) })) })),
     plan: plan && { ...plan, children: plan.children.map((child) => ({ ...child, lesson: clean(child.lesson) })) },
   });
+});
+
+// GET /account/streak → { current, best, bookedThisWeek, weeks, badges, next, sentence }
+// Weeks in a row (Monday to Sunday, London time) with a confirmed booking.
+accountRouter.get('/streak', requireAuth, async (req, res) => {
+  const streak = await streakForUser(req.user._id);
+  res.json({ ...streak, sentence: streakSentence(streak) });
 });
