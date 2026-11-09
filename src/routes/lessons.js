@@ -8,6 +8,37 @@ export const lessonsRouter = Router();
 
 lessonsRouter.get('/:id/sessions', getLessonSessions);
 
+// GET /lessons/:id/related → up to 3 other classes with spaces, each with a reason:
+// the same world, the same guide or the same stop, and (signed in) what their children enjoy.
+lessonsRouter.get('/:id/related', async (req, res) => {
+  const id = parseObjectId(req.params.id, 'lesson id');
+  const [lesson, others, teachers] = await Promise.all([
+    collection('lessons').findOne({ _id: id }),
+    collection('lessons').find({ _id: { $ne: id }, space: { $gt: 0 } }).toArray(),
+    collection('teachers').find().toArray(),
+  ]);
+  if (!lesson) throw new HttpError(404, 'Lesson not found');
+
+  const guide = teachers.find((teacher) => teacher._id.equals(lesson.teacherId));
+  const enjoyed = new Set((req.user?.profile?.children || []).flatMap((child) => child.interests));
+
+  const scored = others.map((other) => {
+    const reasons = [];
+    let score = 0;
+    if (enjoyed.has(other.topic)) { score += 4; reasons.push('Your family enjoys ' + other.topic.toLowerCase()); }
+    if (other.world === lesson.world) { score += 3; reasons.push('Same skill world'); }
+    if (guide && other.teacherId?.equals(guide._id)) { score += 2; reasons.push(`Also with ${guide.firstName}`); }
+    if (other.location === lesson.location) { score += 1; reasons.push(`Also at ${other.location}`); }
+    return { lesson: other, score, reason: reasons.slice(0, 2).join(' · ') };
+  });
+
+  const related = scored
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score || a.lesson.price - b.lesson.price)
+    .slice(0, 3);
+  res.json(related);
+});
+
 // Makes user text safe to use inside a regular expression ("C++" should not break the search).
 function escapeRegex(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
