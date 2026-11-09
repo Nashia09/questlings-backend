@@ -49,6 +49,7 @@ Every request passes through these in order (see `src/app.js`):
 | GET    | `/lessons?teacherId=<id>` | One teacher's lessons                                                   |
 | GET    | `/lessons?world=inventor` | One skill world (filters can be combined)                               |
 | GET    | `/lessons/:id`            | One lesson                                                              |
+| GET    | `/lessons/:id/related`    | Up to 3 related classes with a reason (personal when signed in)         |
 | PUT    | `/lessons/:id`            | Set any editable attribute to a new value, e.g. `{ "space": 3 }`        |
 | GET    | `/teachers`               | All teachers                                                            |
 | POST   | `/orders`                 | Save an order (status `pending`)                                        |
@@ -61,6 +62,7 @@ Every request passes through these in order (see `src/app.js`):
 | GET    | `/account/orders`         | The signed-in parent's confirmed bookings, newest first                 |
 | POST   | `/account/orders/claim`   | Add a guest booking to the account `{ reference, phone }`               |
 | PUT    | `/account/profile`        | Save onboarding answers `{ children, stops, maxPrice }`                  |
+| GET    | `/account/streak`         | Weekly booking streak: current, best, last 8 weeks, badges              |
 | GET    | `/account/recommendations`| Classes picked for each child from the profile, plus a Quest Plan        |
 | GET    | `/admin/overview`         | Admin: totals, how full each class is, interests, recent bookings        |
 | GET    | `/admin/orders?status=&q=`| Admin: bookings filtered by status, searched by name, phone, reference or class |
@@ -114,6 +116,19 @@ Every `/admin` route runs `requireAdmin`: 401 when signed out, 403 for a parent.
 - **Cancelling** sets the status first, in one `findOneAndUpdate` that skips cancelled bookings, then returns the spaces with `$inc`. So a booking can never give its spaces back twice, even if cancel is pressed twice.
 - **Classes** are added and edited with the same validation as `PUT /lessons/:id`. (That public route stays open because the brief's checkout uses it to update spaces.)
 
+## Streaks
+
+`src/streaks.js` counts the weeks in a row (Monday to Sunday, **London time**, so a booking late on
+Sunday night counts for that week) in which a parent has a confirmed booking. The streak stays
+alive during the current week until it ends without a booking. Badges come at 2, 4, 8 and 12 weeks.
+The site shows it on My bookings and next to the parent's name; the assistant answers "what's my streak?".
+
+## Related classes
+
+`GET /lessons/:id/related` scores the other classes with spaces: the parent's family enjoys that
+topic (+4, signed in only), same skill world (+3), same guide (+2), same stop (+1). It returns the
+top three with a reason, e.g. "Same skill world · Also with Maya".
+
 ## Onboarding and personal picks
 
 After signing up, parents answer four short questions. `PUT /account/profile` saves them on the user:
@@ -156,6 +171,14 @@ How a message is understood (`src/assistant/`):
 **Quest Planner** (`planner.js`): for several children, Claude or the rules only say what each child likes. The planner then tries every combination of their best classes and picks the one that keeps to the budget, has enough spaces (twins in one class need two), and keeps the school run short: as few stops as possible, close together on the Golders Green → Colindale line. The spoken total is worked out from that plan, never taken from the AI.
 
 The route is rate-limited to 20 requests a minute per visitor (`src/middleware/rate-limit.js`) to protect the Claude API bill. Messages are limited to 500 characters.
+
+## Paying online (Stripe test mode)
+
+`POST /payments/checkout` (signed in) creates a Stripe Checkout page for a confirmed booking and
+returns its address; `GET /payments/verify` checks the result when Stripe sends the parent back,
+and marks the booking paid. Only `sk_test_` keys are accepted, so no real money can move. Until
+`STRIPE_SECRET_KEY` is set, both answer 503 with "Payments are not set up yet", which the site shows
+as is. Test card: 4242 4242 4242 4242, any future date, any CVC.
 
 ## Checkout flow and its limits
 

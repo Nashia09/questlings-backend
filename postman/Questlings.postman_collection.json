@@ -58,6 +58,10 @@
           "request": { "method": "GET", "url": "{{baseUrl}}/lessons/{{lessonId}}" }
         },
         {
+          "name": "Related classes",
+          "request": { "method": "GET", "url": "{{baseUrl}}/lessons/{{lessonId}}/related" }
+        },
+        {
           "name": "Update spaces to a new value",
           "request": {
             "method": "PUT",
@@ -217,6 +221,10 @@
             "body": { "mode": "raw", "raw": "{\n  \"children\": [\n    { \"name\": \"Ada\", \"interests\": [\"Robotics\", \"Art\"], \"notes\": \"loves slime\" },\n    { \"name\": \"Sam\", \"interests\": [\"Music\"] }\n  ],\n  \"stops\": [\"Hendon\"],\n  \"maxPrice\": 30\n}" },
             "url": "{{baseUrl}}/account/profile"
           }
+        },
+        {
+          "name": "Weekly streak",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/account/streak" }
         },
         {
           "name": "Personal recommendations",
