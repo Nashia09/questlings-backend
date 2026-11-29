@@ -1,5 +1,10 @@
+import dns from 'node:dns';
 import { MongoClient } from 'mongodb';
 import { config } from './config.js';
+
+// Atlas addresses (mongodb+srv://) are looked up with a DNS "SRV" query. Some home networks
+// answer those badly ("querySrv EBADRESP"); DNS_SERVERS=1.1.1.1,8.8.8.8 uses public DNS instead.
+if (process.env.DNS_SERVERS) dns.setServers(process.env.DNS_SERVERS.split(',').map((server) => server.trim()));
 
 const client = new MongoClient(config.mongoUri);
 let db;

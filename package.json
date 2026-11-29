@@ -8,7 +8,8 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "seed": "node seed/seed.js",
-    "make-admin": "node seed/make-admin.js"
+    "make-admin": "node seed/make-admin.js",
+    "export": "node seed/export.js"
   },
   "engines": {
     "node": ">=20.12"

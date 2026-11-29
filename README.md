@@ -7,6 +7,12 @@ It serves lessons, teachers and lesson artwork, saves orders, and reports how ma
 - MongoDB Atlas via the **native MongoDB Node driver** (no Mongoose)
 - Deployed on Render
 
+## Links
+
+- Express.js app (this repository): https://github.com/Nashia09/questlings-backend
+- All lessons on render.com: RENDER_LESSONS_URL
+- Vue.js app: https://github.com/Nashia09/questlings-frontend (live at https://nashia09.github.io/questlings-frontend/)
+
 ## Run it locally
 
 ```bash
@@ -15,7 +21,11 @@ cp .env.example .env     # then paste your Atlas connection string into MONGODB_
 npm run seed             # resets lessons, teachers and orders to the starting catalogue
 npm run dev              # restarts on file changes; use `npm start` in production
 npm run make-admin -- you@example.com   # give an existing account the admin role
+npm run export           # every collection → exports/*.json (for the submission)
 ```
+
+If connecting to Atlas fails with `querySrv EBADRESP`, your network's DNS is struggling with
+Atlas's address lookup: add `DNS_SERVERS=1.1.1.1,8.8.8.8` to `.env` (or in front of the command).
 
 The API runs on <http://localhost:3000>. Import `postman/Questlings.postman_collection.json` into Postman to try every route.
 
