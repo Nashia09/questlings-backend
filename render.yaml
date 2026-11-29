@@ -1,0 +1,28 @@
+# Render Blueprint: Render → New → Blueprint → pick this repository.
+# It creates one free web service whose address includes the student number, as the
+# coursework requires: https://m01146739-questlings.onrender.com
+services:
+  - type: web
+    name: m01146739-questlings
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    buildCommand: npm ci
+    startCommand: npm start
+    # Render keeps the previous deploy running until this route answers.
+    healthCheckPath: /lessons
+    envVars:
+      # Paste the Atlas connection string when Render asks (it is never stored in the repo).
+      - key: MONGODB_URI
+        sync: false
+      - key: DB_NAME
+        value: questlings
+      # Signs login tokens; Render generates a long random value once.
+      - key: AUTH_SECRET
+        generateValue: true
+      # The GitHub Pages site, plus the local preview for testing against Render.
+      - key: ALLOWED_ORIGINS
+        value: https://nashia09.github.io,http://localhost:5500
+# Optional, added later in the dashboard (Environment): STRIPE_SECRET_KEY (sk_test_…) for
+# payments, ANTHROPIC_API_KEY for the Claude assistant. The app runs without both.

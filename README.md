@@ -10,7 +10,7 @@ It serves lessons, teachers and lesson artwork, saves orders, and reports how ma
 ## Links
 
 - Express.js app (this repository): https://github.com/Nashia09/questlings-backend
-- All lessons on render.com: RENDER_LESSONS_URL
+- All lessons on render.com: https://m01146739-questlings.onrender.com/lessons
 - Vue.js app: https://github.com/Nashia09/questlings-frontend (live at https://nashia09.github.io/questlings-frontend/)
 
 ## Run it locally
@@ -204,8 +204,16 @@ This is **not an atomic booking system**. If two people book the last space at t
 
 ## Deploying to Render
 
-1. Push this repository to GitHub.
-2. On Render, create a **Web Service** from the repository: build command `npm install`, start command `npm start`.
-3. Add the environment variables `MONGODB_URI`, `DB_NAME` and `ALLOWED_ORIGINS`, setting the last one to your GitHub Pages address.
-4. In Atlas, allow network access from Render (Network Access → `0.0.0.0/0` for coursework).
-5. Run `npm run seed` once from your own machine with the Atlas URI in `.env`.
+The service is described in `render.yaml` (a Render Blueprint), so its address includes the
+student number: **https://m01146739-questlings.onrender.com**.
+
+1. In Atlas: Network Access → allow `0.0.0.0/0` (Render's addresses change).
+2. On Render: **New → Blueprint**, pick this repository. Render reads `render.yaml`: Node web
+   service `m01146739-questlings`, build `npm ci`, start `npm start`, health check `/lessons`.
+3. When asked, paste the Atlas connection string into `MONGODB_URI` (ending `…&w=majority`, nothing after it).
+   `AUTH_SECRET` is generated for you; `DB_NAME` and `ALLOWED_ORIGINS` (the GitHub Pages site) are set.
+4. Seed Atlas once from your own machine: `MONGODB_URI='mongodb+srv://…' npm run seed`.
+5. Optional, in the service's Environment tab: `STRIPE_SECRET_KEY` (test key) and `ANTHROPIC_API_KEY`.
+
+The free plan sleeps after 15 minutes without requests; the first request then takes up to a
+minute. Open `/lessons` a minute before a demo to wake it.
