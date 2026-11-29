@@ -27,7 +27,13 @@ npm run export           # every collection → exports/*.json (for the submissi
 If connecting to Atlas fails with `querySrv EBADRESP`, your network's DNS is struggling with
 Atlas's address lookup: add `DNS_SERVERS=1.1.1.1,8.8.8.8` to `.env` (or in front of the command).
 
-The API runs on <http://localhost:3000>. Import `postman/Questlings.postman_collection.json` into Postman to try every route.
+The API runs on <http://localhost:3000>.
+
+**Postman:** import `postman/Questlings.postman_collection.json` (Import → Files). It has every route in
+11 folders, starting with the ones the brief asks for (GET /lessons, POST /orders, PUT /lessons/:id).
+`baseUrl` points at Render; change it to `http://localhost:3000` for the local server. Run the requests
+in order: scripts save `lessonId`, `orderId` and `token` for the ones after them, and each request has
+tests. "Reset lesson to how it was" undoes the demo's edits.
 
 | Variable          | Meaning                                                              |
 | ----------------- | -------------------------------------------------------------------- |

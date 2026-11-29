@@ -1,22 +1,68 @@
 {
   "info": {
     "name": "Questlings API",
-    "description": "Requests for demonstrating the Questlings backend. Run \"Get all lessons\" first: its test script saves lessonId and teacherId for the other requests. Change baseUrl to your Render address after deploying.",
+    "description": "Every route of the Questlings Express.js API (https://github.com/Nashia09/questlings-backend).\n\nbaseUrl points at Render: https://m01146739-questlings.onrender.com. For the local server, set it to http://localhost:3000.\n\nRun the requests in order: scripts save lessonId and teacherId (from Get all lessons), orderId (from Create order) and token (from Register or Log in) for the requests after them. The free Render plan sleeps when idle, so the first request can take up to a minute.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "https://m01146739-questlings.onrender.com" },
-    { "key": "lessonId", "value": "" },
-    { "key": "teacherId", "value": "" },
-    { "key": "orderId", "value": "" },
-    { "key": "token", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "https://m01146739-questlings.onrender.com"
+    },
+    {
+      "key": "lessonId",
+      "value": ""
+    },
+    {
+      "key": "teacherId",
+      "value": ""
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "newLessonId",
+      "value": ""
+    },
+    {
+      "key": "originalLocation",
+      "value": ""
+    },
+    {
+      "key": "originalPrice",
+      "value": ""
+    },
+    {
+      "key": "originalSpace",
+      "value": ""
+    }
   ],
   "item": [
     {
-      "name": "Lessons",
+      "name": "1. Lessons (core)",
+      "description": "GET all lessons and the PUT that updates any attribute of a lesson.",
       "item": [
         {
           "name": "Get all lessons",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/lessons",
+            "description": "Returns every lesson as JSON. Saves the first lesson's id and its teacher's id for later requests."
+          },
           "event": [
             {
               "listen": "test",
@@ -24,240 +70,1294 @@
                 "type": "text/javascript",
                 "exec": [
                   "const lessons = pm.response.json();",
-                  "pm.test('returns lessons', () => pm.expect(lessons.length).to.be.above(0));",
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('at least 10 lessons', () => pm.expect(lessons.length).to.be.at.least(10));",
+                  "pm.test('each has topic, location, price and space', () => lessons.forEach((l) => pm.expect(l).to.include.keys('topic', 'location', 'price', 'space')));",
                   "pm.collectionVariables.set('lessonId', lessons[0]._id);",
                   "pm.collectionVariables.set('teacherId', lessons[0].teacherId);"
                 ]
               }
             }
-          ],
-          "request": { "method": "GET", "url": "{{baseUrl}}/lessons" }
-        },
-        {
-          "name": "Search by location (hendon)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/lessons?search=hendon" }
-        },
-        {
-          "name": "Search by price (35)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/lessons?search=35" }
-        },
-        {
-          "name": "Search by spaces (5)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/lessons?search=5" }
-        },
-        {
-          "name": "Lessons for one teacher",
-          "request": { "method": "GET", "url": "{{baseUrl}}/lessons?teacherId={{teacherId}}" }
-        },
-        {
-          "name": "Lessons in one world",
-          "request": { "method": "GET", "url": "{{baseUrl}}/lessons?world=inventor" }
+          ]
         },
         {
           "name": "Get one lesson",
-          "request": { "method": "GET", "url": "{{baseUrl}}/lessons/{{lessonId}}" }
-        },
-        {
-          "name": "Related classes",
-          "request": { "method": "GET", "url": "{{baseUrl}}/lessons/{{lessonId}}/related" }
-        },
-        {
-          "name": "Update spaces to a new value",
           "request": {
-            "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"space\": 3\n}" },
-            "url": "{{baseUrl}}/lessons/{{lessonId}}"
-          }
-        },
-        {
-          "name": "Update several attributes",
-          "request": {
-            "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"topic\": \"Robotics\",\n  \"location\": \"Mill Hill\",\n  \"price\": 38\n}" },
-            "url": "{{baseUrl}}/lessons/{{lessonId}}"
-          }
-        },
-        {
-          "name": "Update rejected (negative spaces)",
-          "request": {
-            "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"space\": -1\n}" },
-            "url": "{{baseUrl}}/lessons/{{lessonId}}"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Teachers",
-      "item": [
-        {
-          "name": "Get all teachers",
-          "request": { "method": "GET", "url": "{{baseUrl}}/teachers" }
-        }
-      ]
-    },
-    {
-      "name": "Orders",
-      "item": [
-        {
-          "name": "Create order",
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/lessons/{{lessonId}}",
+            "description": "Also remembers this lesson's location, price and spaces so 'Reset lesson' can put them back."
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('order created', () => pm.response.to.have.status(201));",
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const lesson = pm.response.json();",
+                  "pm.collectionVariables.set('originalLocation', lesson.location);",
+                  "pm.collectionVariables.set('originalPrice', lesson.price);",
+                  "pm.collectionVariables.set('originalSpace', lesson.space);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update spaces to a new value",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lessons/{{lessonId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"space\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Sets space to any number (not just +1 or -1). This is what the site sends after an order."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('space is now 3', () => pm.expect(pm.response.json().space).to.eql(3));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update several attributes",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lessons/{{lessonId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location\": \"Hendon\",\n  \"price\": 36\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Any editable attribute can be changed: title, topic, location, description, price, space, world, image, teacherId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update rejected (negative spaces)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lessons/{{lessonId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"space\": -2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Validation: space must be a whole number from 0 to 100."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reset lesson to how it was",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lessons/{{lessonId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location\": \"{{originalLocation}}\",\n  \"price\": {{originalPrice}},\n  \"space\": {{originalSpace}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Puts back the location, price and spaces saved by 'Get one lesson', so the demo leaves no changes."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Orders (core)",
+      "description": "The POST that saves a new order, then the checkout's confirm step.",
+      "item": [
+        {
+          "name": "Create order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nashia\",\n  \"phone\": \"07123456789\",\n  \"items\": [\n    {\n      \"lessonId\": \"{{lessonId}}\",\n      \"quantity\": 2\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Saves a new order (status pending) with name, phone, lesson ids and number of spaces. Saves orderId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
                   "pm.collectionVariables.set('orderId', pm.response.json()._id);"
                 ]
               }
             }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Nashia\",\n  \"phone\": \"07123456789\",\n  \"items\": [\n    { \"lessonId\": \"{{lessonId}}\", \"quantity\": 2 }\n  ]\n}" },
-            "url": "{{baseUrl}}/orders"
-          }
+          ]
         },
         {
           "name": "Create order rejected (invalid name and phone)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"N4shia\",\n  \"phone\": \"07 123\",\n  \"items\": []\n}" },
-            "url": "{{baseUrl}}/orders"
-          }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nashia 2\",\n  \"phone\": \"07-123\",\n  \"items\": [\n    {\n      \"lessonId\": \"{{lessonId}}\",\n      \"quantity\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Name must be letters only and phone digits only."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create order rejected (more spaces than left)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nashia\",\n  \"phone\": \"07123456789\",\n  \"items\": [\n    {\n      \"lessonId\": \"{{lessonId}}\",\n      \"quantity\": 99\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Confirm order",
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"status\": \"confirmed\"\n}" },
-            "url": "{{baseUrl}}/orders/{{orderId}}"
-          }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/orders/{{orderId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"confirmed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "The site confirms an order once every lesson's spaces have been updated."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('confirmed', () => pm.expect(pm.response.json().status).to.eql('confirmed'));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "Enrolment",
+      "name": "3. Search (challenge)",
+      "description": "Backend search across title, topic, location, price and spaces, without choosing an attribute.",
+      "item": [
+        {
+          "name": "Search \"a\" (the brief's example)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/lessons?search=a"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search by location (hendon)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/lessons?search=hendon"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('all in Hendon', () => pm.response.json().forEach((l) => pm.expect(l.location).to.eql('Hendon')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search by price (35)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/lessons?search=35"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search by spaces (5)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/lessons?search=5"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search with no match",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/lessons?search=zzzz"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('empty list', () => pm.expect(pm.response.json()).to.eql([]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Teachers (challenge)",
+      "description": "Teachers have a first and last name; each lesson stores its teacher's id.",
+      "item": [
+        {
+          "name": "Get all teachers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/teachers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lessons for one teacher",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/lessons?teacherId={{teacherId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('all taught by that teacher', () => pm.response.json().forEach((l) => pm.expect(l.teacherId).to.eql(pm.collectionVariables.get('teacherId'))));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Enrolment (challenge)",
+      "description": "GET /enrolment/:lessonid: spaces already purchased (confirmed orders).",
       "item": [
         {
           "name": "Spaces purchased for a lesson",
-          "request": { "method": "GET", "url": "{{baseUrl}}/enrolment/{{lessonId}}" }
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/enrolment/{{lessonId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has purchased', () => pm.expect(pm.response.json()).to.have.property('purchased'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown lesson (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/enrolment/000000000000000000000000"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid id (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/enrolment/not-an-id"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "Images",
+      "name": "6. Middleware: static images",
+      "description": "express.static sends lesson images; a missing file gets a JSON error message.",
       "item": [
         {
           "name": "Existing image",
-          "request": { "method": "GET", "url": "{{baseUrl}}/images/robot.svg" }
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/images/robot.jpg"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Missing image (404 message)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/images/does-not-exist.png" }
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/images/does-not-exist.png"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('error message', () => pm.expect(pm.response.json().error).to.eql('Image not found'));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "Assistant",
+      "name": "7. More lesson routes",
+      "description": "",
       "item": [
         {
-          "name": "Is Claude switched on?",
-          "request": { "method": "GET", "url": "{{baseUrl}}/assistant" }
+          "name": "API index (route list)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "Recommend from interests",
+          "name": "Lessons in one skill world",
           "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"message\": \"Something sporty in Brent Cross under £25\"\n}" },
-            "url": "{{baseUrl}}/assistant"
-          }
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/lessons?world=inventor"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "Quest Plan for two children",
+          "name": "Related classes",
           "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"message\": \"Plan for my two kids: Ada loves robots and Sam loves drums, under £70\"\n}" },
-            "url": "{{baseUrl}}/assistant"
-          }
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/lessons/{{lessonId}}/related"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "Navigate by voice",
+          "name": "Lesson sessions (titles only until paid)",
           "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"message\": \"Take me to my cart\"\n}" },
-            "url": "{{baseUrl}}/assistant"
-          }
-        },
-        {
-          "name": "Missing message (400)",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"message\": \"\"\n}" },
-            "url": "{{baseUrl}}/assistant"
-          }
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/lessons/{{lessonId}}/sessions"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "Account (send Authorization: Bearer <token> from /auth/login)",
+      "name": "8. Accounts",
+      "description": "Optional accounts. Register or Log in saves the token; the requests after it send it as a Bearer token.",
       "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Parent\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Makes a fresh test account each time (the email includes the time)."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('email', `demo${Date.now()}@example.com`);",
+                  "pm.collectionVariables.set('password', 'questlings-demo-1');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Log in",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Signs in with the account from Register (or put your own email and password in the collection variables)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Log in rejected (wrong password)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"wrong-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Who am I",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Who am I without a token (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My bookings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/account/orders"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add a guest booking to my account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/account/orders/claim",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"{{orderRef}}\",\n  \"phone\": \"07123456789\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Uses the order from 2. Orders: its reference is the last 6 characters of its id."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('orderRef', (pm.collectionVariables.get('orderId') || '').slice(-6));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
         {
           "name": "Save onboarding profile",
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
-            "body": { "mode": "raw", "raw": "{\n  \"children\": [\n    { \"name\": \"Ada\", \"interests\": [\"Robotics\", \"Art\"], \"notes\": \"loves slime\" },\n    { \"name\": \"Sam\", \"interests\": [\"Music\"] }\n  ],\n  \"stops\": [\"Hendon\"],\n  \"maxPrice\": 30\n}" },
-            "url": "{{baseUrl}}/account/profile"
-          }
-        },
-        {
-          "name": "Weekly streak",
-          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/account/streak" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/account/profile",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"children\": [\n    {\n      \"name\": \"Ada\",\n      \"interests\": [\n        \"Robotics\",\n        \"Art\"\n      ],\n      \"notes\": \"loves slime\"\n    },\n    {\n      \"name\": \"Sam\",\n      \"interests\": [\n        \"Music\"\n      ]\n    }\n  ],\n  \"stops\": [\n    \"Hendon\"\n  ],\n  \"maxPrice\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Personal recommendations",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
             "url": "{{baseUrl}}/account/recommendations"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Weekly streak",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/account/streak"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "9. Payments (Stripe test mode)",
+      "description": "Needs STRIPE_SECRET_KEY (sk_test_…) on the server; answers 503 until then.",
+      "item": [
+        {
+          "name": "Start payment for an order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/payments/checkout",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"{{orderId}}\",\n  \"returnUrl\": \"https://nashia09.github.io/questlings-frontend/\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Returns a Stripe Checkout address for a confirmed order on this account. Test card 4242 4242 4242 4242."
+          }
+        },
+        {
+          "name": "Check a payment",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/payments/verify?session_id=cs_test_PasteSessionIdHere",
+            "description": "Replace the session_id with the one Stripe adds to the return address."
           }
         }
       ]
     },
     {
-      "name": "Admin (token of an account made admin with npm run make-admin)",
+      "name": "10. Assistant",
+      "description": "The voice and text assistant: rules, the Quest Planner, and Claude when ANTHROPIC_API_KEY is set.",
+      "item": [
+        {
+          "name": "Is Claude switched on?",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/assistant"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recommend from interests",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/assistant",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Something sporty in Brent Cross under £25\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Quest Plan for two children",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/assistant",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Plan for my two kids: Ada loves robots and Sam loves drums, under £70\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Navigate by voice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/assistant",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Take me to my cart\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing message (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/assistant",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "11. Admin",
+      "description": "Needs the token of an admin account: make one with `npm run make-admin -- email`, then Log in with it. A parent token gets 403.",
       "item": [
         {
           "name": "Overview",
-          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/admin/overview" }
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/overview"
+          }
         },
         {
-          "name": "Confirmed bookings matching \"ada\"",
-          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/admin/orders?status=confirmed&q=ada" }
+          "name": "Confirmed bookings matching \"nashia\"",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/orders?status=confirmed&q=nashia"
+          }
         },
         {
-          "name": "Cancel a booking",
-          "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/admin/orders/{{orderId}}/cancel" }
+          "name": "Add a class (creates a real class)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/lessons",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Junior Coding Club\",\n  \"topic\": \"Coding\",\n  \"description\": \"Block coding for beginners.\",\n  \"location\": \"Hendon\",\n  \"price\": 27,\n  \"space\": 5,\n  \"world\": \"inventor\",\n  \"image\": \"game.jpg\",\n  \"teacherId\": \"{{teacherId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('newLessonId', pm.response.json()._id);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Edit a class",
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
-            "body": { "mode": "raw", "raw": "{\n  \"price\": 32\n}" },
-            "url": "{{baseUrl}}/admin/lessons/{{lessonId}}"
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/lessons/{{lessonId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": {{originalPrice}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Sets the price to the value saved by 'Get one lesson', so nothing really changes."
+          }
+        },
+        {
+          "name": "Cancel a booking",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/orders/{{orderId}}/cancel",
+            "description": "Cancelling a confirmed booking gives its spaces back to the lessons."
           }
         }
       ]
