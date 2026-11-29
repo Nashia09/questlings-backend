@@ -10,6 +10,7 @@ import { collection } from '../db.js';
 import { HttpError } from '../errors.js';
 import { requireAuth } from '../middleware/auth.js';
 import { parseObjectId } from '../validation.js';
+import { methodNotAllowed } from '../middleware/errors.js';
 
 export const paymentsRouter = Router();
 
@@ -127,3 +128,7 @@ paymentsRouter.get('/verify', requireAuth, async (req, res) => {
 
   res.json({ paid, order });
 });
+
+// The right paths with the wrong method (e.g. DELETE): 405 and the methods that work.
+paymentsRouter.all('/checkout', methodNotAllowed('POST'));
+paymentsRouter.all('/verify', methodNotAllowed('GET'));

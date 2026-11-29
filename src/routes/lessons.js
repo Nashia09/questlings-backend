@@ -3,6 +3,7 @@ import { collection } from '../db.js';
 import { HttpError } from '../errors.js';
 import { WORLDS, parseObjectId, validateLessonUpdate } from '../validation.js';
 import { getLessonSessions } from './sessions.js';
+import { methodNotAllowed } from '../middleware/errors.js';
 
 export const lessonsRouter = Router();
 
@@ -110,3 +111,9 @@ lessonsRouter.put('/:id', async (req, res) => {
   if (!lesson) throw new HttpError(404, 'Lesson not found');
   res.json(lesson);
 });
+
+// The right paths with the wrong method (e.g. DELETE): 405 and the methods that work.
+lessonsRouter.all('/', methodNotAllowed('GET'));
+lessonsRouter.all('/:id', methodNotAllowed('GET', 'PUT'));
+lessonsRouter.all('/:id/sessions', methodNotAllowed('GET'));
+lessonsRouter.all('/:id/related', methodNotAllowed('GET'));

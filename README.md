@@ -30,7 +30,7 @@ Atlas's address lookup: add `DNS_SERVERS=1.1.1.1,8.8.8.8` to `.env` (or in front
 The API runs on <http://localhost:3000>.
 
 **Postman:** import `postman/Questlings.postman_collection.json` (Import → Files). It has every route in
-11 folders, starting with the ones the brief asks for (GET /lessons, POST /orders, PUT /lessons/:id).
+12 folders, starting with the ones the brief asks for (GET /lessons, POST /orders, PUT /lessons/:id).
 `baseUrl` points at Render; change it to `http://localhost:3000` for the local server. Run the requests
 in order: scripts save `lessonId`, `orderId` and `token` for the ones after them, and each request has
 tests. "Reset lesson to how it was" undoes the demo's edits.
@@ -54,7 +54,28 @@ Every request passes through these in order (see `src/app.js`):
 2. **CORS** (`src/middleware/cors.js`) lets the GitHub Pages site call the API on Render.
 3. **`express.json()`** parses JSON request bodies.
 4. **Static images** (`src/middleware/images.js`): `express.static` sends files from `public/images`. If the file doesn't exist, the next middleware returns `404 { "error": "Image not found" }`.
-5. **Routes**, then a JSON 404 for unknown routes and a JSON error handler.
+5. **Routes**, then a JSON 404 for unknown routes and a JSON error handler (see below).
+
+## Bad routes and errors
+
+Every error is JSON (never Express's default HTML page), and the logger tags it so it stands out:
+
+| Request | Answer | Log tag |
+| --- | --- | --- |
+| A path that doesn't exist, e.g. `GET /lesson` | `404 {"error": "No route for GET /lesson", "hint": "GET / lists every route this API has"}` | `[unknown route]` |
+| A real path with the wrong method, e.g. `DELETE /lessons` | `405` with an `Allow: GET` header and `{"error": …, "allowed": ["GET"]}` | `[method not allowed]` |
+| A missing image, e.g. `GET /images/nope.png` | `404 {"error": "Image not found", "image": "nope.png"}` | `[missing image]` |
+| A malformed id, e.g. `GET /lessons/123` | `400 {"error": "lesson id must be a 24-character MongoDB id"}` | |
+| An id that doesn't exist | `404 {"error": "Lesson not found"}` | |
+| Broken JSON in the body | `400 {"error": "The request body is not valid JSON"}` | |
+| Signed out / not an admin | `401` / `403` | |
+| An unexpected crash | `500 {"error": "Something went wrong on the server"}`; the details go to the server log only | |
+
+How it's built (`src/middleware/errors.js`):
+- **`methodNotAllowed(...methods)`**: each router ends with `router.all(path, methodNotAllowed('GET', 'PUT'))` for its paths. `all` matches any method, and it comes after the real handlers, so it only runs when the method was wrong.
+- **`notFound`**: the last route in `app.js`, reached only when nothing else matched.
+- **`errorHandler`**: Express's four-argument error middleware. `HttpError`s keep their message and status; anything else becomes a 500.
+- They set `res.locals.logNote`, which the logger adds to the end of the line, e.g. `GET /lesson → 404 (1 ms) [unknown route]`.
 
 ## Routes
 

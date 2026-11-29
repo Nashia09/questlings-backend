@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { collection } from '../db.js';
 import { HttpError } from '../errors.js';
 import { parseObjectId, validateOrder, validateOrderStatus } from '../validation.js';
+import { methodNotAllowed } from '../middleware/errors.js';
 
 export const ordersRouter = Router();
 
@@ -57,3 +58,7 @@ ordersRouter.put('/:id', async (req, res) => {
   if (!order) throw new HttpError(404, 'Order not found');
   res.json(order);
 });
+
+// The right paths with the wrong method (e.g. DELETE): 405 and the methods that work.
+ordersRouter.all('/', methodNotAllowed('POST'));
+ordersRouter.all('/:id', methodNotAllowed('PUT'));

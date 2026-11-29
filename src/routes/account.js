@@ -8,6 +8,7 @@ import { publicUser } from '../auth.js';
 import { loadCatalogue } from '../assistant/index.js';
 import { personalPicks } from '../assistant/personal.js';
 import { streakForUser, streakSentence } from '../streaks.js';
+import { methodNotAllowed } from '../middleware/errors.js';
 
 export const accountRouter = Router();
 
@@ -83,3 +84,10 @@ accountRouter.get('/streak', requireAuth, async (req, res) => {
   const streak = await streakForUser(req.user._id);
   res.json({ ...streak, sentence: streakSentence(streak) });
 });
+
+// The right paths with the wrong method (e.g. DELETE): 405 and the methods that work.
+accountRouter.all('/orders', methodNotAllowed('GET'));
+accountRouter.all('/orders/claim', methodNotAllowed('POST'));
+accountRouter.all('/profile', methodNotAllowed('PUT'));
+accountRouter.all('/recommendations', methodNotAllowed('GET'));
+accountRouter.all('/streak', methodNotAllowed('GET'));

@@ -644,7 +644,111 @@
       ]
     },
     {
-      "name": "7. More lesson routes",
+      "name": "7. Errors: bad routes and methods",
+      "description": "Unknown paths get a JSON 404 with a hint; real paths with the wrong method get 405 and an Allow header. The server log tags both.",
+      "item": [
+        {
+          "name": "Unknown route (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/lesson"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('points to the route list', () => pm.expect(pm.response.json()).to.have.property('hint'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong method on /lessons (405)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/lessons"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 405', () => pm.response.to.have.status(405));",
+                  "pm.test('Allow header says GET', () => pm.expect(pm.response.headers.get('Allow')).to.eql('GET'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong method on a lesson (405)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/lessons/{{lessonId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 405', () => pm.response.to.have.status(405));",
+                  "pm.test('Allow header says GET, PUT', () => pm.expect(pm.response.headers.get('Allow')).to.eql('GET, PUT'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bad lesson id (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/lessons/123"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lesson that doesn't exist (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/lessons/000000000000000000000000"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. More lesson routes",
       "description": "",
       "item": [
         {
@@ -731,7 +835,7 @@
       ]
     },
     {
-      "name": "8. Accounts",
+      "name": "9. Accounts",
       "description": "Optional accounts. Register or Log in saves the token; the requests after it send it as a Bearer token.",
       "item": [
         {
@@ -1049,7 +1153,7 @@
       ]
     },
     {
-      "name": "9. Payments (Stripe test mode)",
+      "name": "10. Payments (Stripe test mode)",
       "description": "Needs STRIPE_SECRET_KEY (sk_test_…) on the server; answers 503 until then.",
       "item": [
         {
@@ -1096,7 +1200,7 @@
       ]
     },
     {
-      "name": "10. Assistant",
+      "name": "11. Assistant",
       "description": "The voice and text assistant: rules, the Quest Planner, and Claude when ANTHROPIC_API_KEY is set.",
       "item": [
         {
@@ -1253,7 +1357,7 @@
       ]
     },
     {
-      "name": "11. Admin",
+      "name": "12. Admin",
       "description": "Needs the token of an admin account: make one with `npm run make-admin -- email`, then Log in with it. A parent token gets 403.",
       "item": [
         {

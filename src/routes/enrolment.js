@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { collection } from '../db.js';
 import { HttpError } from '../errors.js';
 import { COMPLETED_STATUSES, parseObjectId } from '../validation.js';
+import { methodNotAllowed } from '../middleware/errors.js';
 
 export const enrolmentRouter = Router();
 
@@ -29,3 +30,6 @@ enrolmentRouter.get('/:lessonid', async (req, res) => {
     orders: totals?.orders ?? 0,
   });
 });
+
+// The right paths with the wrong method (e.g. DELETE): 405 and the methods that work.
+enrolmentRouter.all('/:lessonid', methodNotAllowed('GET'));

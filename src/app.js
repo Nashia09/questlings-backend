@@ -4,7 +4,7 @@ import { logger } from './middleware/logger.js';
 import { cors } from './middleware/cors.js';
 import { images } from './middleware/images.js';
 import { optionalAuth } from './middleware/auth.js';
-import { notFound, errorHandler } from './middleware/errors.js';
+import { notFound, errorHandler, methodNotAllowed } from './middleware/errors.js';
 import { lessonsRouter } from './routes/lessons.js';
 import { teachersRouter } from './routes/teachers.js';
 import { ordersRouter } from './routes/orders.js';
@@ -62,6 +62,8 @@ export function createApp() {
       ],
     });
   });
+
+  app.all('/', methodNotAllowed('GET'));
 
   app.use('/images', images);
   app.use('/lessons', lessonsRouter);

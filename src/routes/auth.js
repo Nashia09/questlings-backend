@@ -5,6 +5,7 @@ import { checkPassword, createToken, hashPassword, publicUser } from '../auth.js
 import { requireAuth } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rate-limit.js';
 import { validateLogin, validateRegistration } from '../validation.js';
+import { methodNotAllowed } from '../middleware/errors.js';
 
 export const authRouter = Router();
 
@@ -43,3 +44,8 @@ authRouter.post('/login', attempts, async (req, res) => {
 authRouter.get('/me', requireAuth, (req, res) => {
   res.json(publicUser(req.user));
 });
+
+// The right paths with the wrong method (e.g. DELETE): 405 and the methods that work.
+authRouter.all('/register', methodNotAllowed('POST'));
+authRouter.all('/login', methodNotAllowed('POST'));
+authRouter.all('/me', methodNotAllowed('GET'));

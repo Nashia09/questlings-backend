@@ -11,6 +11,7 @@ images.use(express.static(IMAGES_DIR));
 
 // 2. Otherwise express.static calls next(), so we explain that the image is missing.
 images.use((req, res) => {
+  res.locals.logNote = 'missing image';
   res.status(404).json({
     error: 'Image not found',
     image: path.basename(req.path),

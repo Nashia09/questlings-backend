@@ -6,6 +6,7 @@ import { answer } from '../assistant/index.js';
 import { claudeEnabled } from '../assistant/claude.js';
 import { rateLimit } from '../middleware/rate-limit.js';
 import { validateAssistantRequest } from '../validation.js';
+import { methodNotAllowed } from '../middleware/errors.js';
 
 export const assistantRouter = Router();
 
@@ -21,3 +22,6 @@ assistantRouter.post(
     res.json(await answer(validateAssistantRequest(req.body), req.user)); // req.user: signed in, or null
   },
 );
+
+// The right paths with the wrong method (e.g. DELETE): 405 and the methods that work.
+assistantRouter.all('/', methodNotAllowed('GET', 'POST'));

@@ -9,6 +9,7 @@ import { collection } from '../db.js';
 import { HttpError } from '../errors.js';
 import { requireAdmin } from '../middleware/auth.js';
 import { COMPLETED_STATUSES, ORDER_STATUSES, parseObjectId, validateLessonUpdate, validateNewLesson } from '../validation.js';
+import { methodNotAllowed } from '../middleware/errors.js';
 
 export const adminRouter = Router();
 adminRouter.use(requireAdmin);
@@ -189,3 +190,10 @@ adminRouter.put('/lessons/:id', async (req, res) => {
   if (!lesson) throw new HttpError(404, 'Lesson not found');
   res.json(lesson);
 });
+
+// The right paths with the wrong method (e.g. DELETE): 405 and the methods that work.
+adminRouter.all('/overview', methodNotAllowed('GET'));
+adminRouter.all('/orders', methodNotAllowed('GET'));
+adminRouter.all('/orders/:id/cancel', methodNotAllowed('PUT'));
+adminRouter.all('/lessons', methodNotAllowed('POST'));
+adminRouter.all('/lessons/:id', methodNotAllowed('PUT'));
