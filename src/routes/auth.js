@@ -9,10 +9,8 @@ import { methodNotAllowed } from '../middleware/errors.js';
 
 export const authRouter = Router();
 
-// Slows down password guessing: 20 sign-in or sign-up attempts per visitor every 15 minutes.
 const attempts = rateLimit({ windowMs: 15 * 60_000, max: 20, message: 'Too many attempts. Please wait a few minutes and try again.' });
 
-// POST /auth/register { name, email, password } → { token, user }
 authRouter.post('/register', attempts, async (req, res) => {
   const { name, email, password } = validateRegistration(req.body);
 
@@ -27,12 +25,10 @@ authRouter.post('/register', attempts, async (req, res) => {
   res.status(201).json({ token: createToken(user), user: publicUser(user) });
 });
 
-// POST /auth/login { email, password } → { token, user }
 authRouter.post('/login', attempts, async (req, res) => {
   const { email, password } = validateLogin(req.body);
   const user = await collection('users').findOne({ email });
 
-  // Same message whether the email or the password was wrong, so emails can't be probed.
   if (!user || !(await checkPassword(password, user.passwordHash))) {
     throw new HttpError(401, 'Email or password is incorrect');
   }
@@ -40,12 +36,10 @@ authRouter.post('/login', attempts, async (req, res) => {
   res.json({ token: createToken(user), user: publicUser(user) });
 });
 
-// GET /auth/me → the signed-in user (used to restore a session when the page loads)
 authRouter.get('/me', requireAuth, (req, res) => {
   res.json(publicUser(req.user));
 });
 
-// The right paths with the wrong method (e.g. DELETE): 405 and the methods that work.
 authRouter.all('/register', methodNotAllowed('POST'));
 authRouter.all('/login', methodNotAllowed('POST'));
 authRouter.all('/me', methodNotAllowed('GET'));

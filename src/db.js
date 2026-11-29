@@ -2,8 +2,6 @@ import dns from 'node:dns';
 import { MongoClient } from 'mongodb';
 import { config } from './config.js';
 
-// Atlas addresses (mongodb+srv://) are looked up with a DNS "SRV" query. Some home networks
-// answer those badly ("querySrv EBADRESP"); DNS_SERVERS=1.1.1.1,8.8.8.8 uses public DNS instead.
 if (process.env.DNS_SERVERS) dns.setServers(process.env.DNS_SERVERS.split(',').map((server) => server.trim()));
 
 const client = new MongoClient(config.mongoUri);
@@ -17,8 +15,6 @@ export async function connectToDatabase() {
   return db;
 }
 
-// Indexes make lookups fast; the unique one stops two accounts sharing an email.
-// createIndex does nothing if the index already exists, so this is safe on every start.
 async function ensureIndexes() {
   await Promise.all([
     db.collection('users').createIndex({ email: 1 }, { unique: true }),

@@ -1,8 +1,5 @@
-// Ranks the real lessons against what the parent asked for. Used by the built-in rules,
-// and to fill a Quest Plan's choices when Claude isn't available.
 import { describe, listTitles } from './rules.js';
 
-// Hard limits first (stop, price, teacher, world), then interests decide the order.
 function applyLimits(lessons, criteria) {
   return lessons.filter(
     (lesson) =>
@@ -22,7 +19,6 @@ function byScoreThenPrice(topics, cheapest) {
     (cheapest ? a.price - b.price : 0) || score(b, topics) - score(a, topics) || a.price - b.price || a.title.localeCompare(b.title);
 }
 
-// "Something for a child who loves Lego in Hendon" → up to four lessons with a reason each.
 export function recommend(criteria, lessons) {
   const topics = [...new Set(criteria.interests.flatMap((hit) => hit.topics))];
   const words = criteria.interests.map((hit) => hit.word);
@@ -49,7 +45,6 @@ export function recommend(criteria, lessons) {
     };
   }
 
-  // Nothing fits every limit: drop the limits and say so, rather than coming back empty-handed.
   if (topics.length && hasLimits) {
     const relaxed = lessons.filter((lesson) => score(lesson, topics) > 0 && lesson.space > 0).sort(byScoreThenPrice(topics, criteria.cheapest));
     if (relaxed.length) {
@@ -73,12 +68,10 @@ function intro(count) {
   return count === 1 ? 'I found one:' : `I found ${count}. Top pick:`;
 }
 
-// Classes that would suit this child but are fully booked, so the answer can say so.
 export function fullFor(child, lessons) {
   return lessons.filter((lesson) => child.topics.includes(lesson.topic) && lesson.space === 0).map((lesson) => lesson.title);
 }
 
-// A Quest Plan child's choices, best first: lessons in their topics, cheapest first.
 export function candidatesFor(child, lessons, criteria) {
   const limited = applyLimits(lessons, { ...criteria, maxPrice: null });
   return limited

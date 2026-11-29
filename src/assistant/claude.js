@@ -1,7 +1,3 @@
-// Asks Claude to understand an open-ended request ("my daughter is shy but loves stories").
-// Called with plain fetch (no SDK). Claude must answer through one tool, `respond`, so its
-// answer is structured data the server can check, never free text the app has to trust:
-// lesson ids are checked against the database before anything is shown.
 import { config } from '../config.js';
 import { NAV_TARGETS, WORLD_NAMES } from './rules.js';
 
@@ -96,7 +92,6 @@ Catalogue (live from the database):
 ${catalogue}`;
 }
 
-// Returns the tool input: { reply, intent, picks?, navigateTo?, plan? }.
 export async function askClaude(message, lessons, history = []) {
   const response = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',

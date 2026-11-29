@@ -12,7 +12,6 @@ import { methodNotAllowed } from '../middleware/errors.js';
 
 export const accountRouter = Router();
 
-// GET /account/orders → the signed-in parent's bookings, newest first
 accountRouter.get('/orders', requireAuth, async (req, res) => {
   const orders = await collection('orders')
     .find({ userId: req.user._id, status: 'confirmed' })
@@ -21,10 +20,6 @@ accountRouter.get('/orders', requireAuth, async (req, res) => {
   res.json(orders);
 });
 
-// POST /account/orders/claim { reference, phone } → the booking, now on this account.
-// For bookings made as a guest (before signing up). Both the reference and the phone number
-// on the booking must match, and it must not belong to anyone yet. Limited so references
-// can't be guessed by trying many.
 accountRouter.post(
   '/orders/claim',
   requireAuth,
@@ -32,7 +27,6 @@ accountRouter.post(
   async (req, res) => {
     const { reference, phone } = validateClaim(req.body);
 
-    // Older guest orders may have no userId field at all; { userId: null } matches those too.
     const guestOrders = await collection('orders').find({ userId: null, phone, status: 'confirmed' }).toArray();
     const order = guestOrders.find((candidate) => candidate._id.toString().endsWith(reference));
     if (!order) {
@@ -47,8 +41,6 @@ accountRouter.post(
   },
 );
 
-// PUT /account/profile { children, stops, maxPrice } → the updated user.
-// Saved from onboarding (and when the parent edits it later from My bookings).
 accountRouter.put('/profile', requireAuth, async (req, res) => {
   const [topics, stops] = await Promise.all([
     collection('lessons').distinct('topic'),
@@ -64,8 +56,6 @@ accountRouter.put('/profile', requireAuth, async (req, res) => {
   res.json(publicUser(user));
 });
 
-// GET /account/recommendations → { children: [{ name, interests, picks: [{ lesson, reason }], notes }], plan }
-// Classes picked for each child from their profile, using the live lessons.
 accountRouter.get('/recommendations', requireAuth, async (req, res) => {
   if (!req.user.profile) throw new HttpError(404, 'Tell us what your children enjoy first');
   const { lessons } = await loadCatalogue();
@@ -78,14 +68,11 @@ accountRouter.get('/recommendations', requireAuth, async (req, res) => {
   });
 });
 
-// GET /account/streak → { current, best, bookedThisWeek, weeks, badges, next, sentence }
-// Weeks in a row (Monday to Sunday, London time) with a confirmed booking.
 accountRouter.get('/streak', requireAuth, async (req, res) => {
   const streak = await streakForUser(req.user._id);
   res.json({ ...streak, sentence: streakSentence(streak) });
 });
 
-// The right paths with the wrong method (e.g. DELETE): 405 and the methods that work.
 accountRouter.all('/orders', methodNotAllowed('GET'));
 accountRouter.all('/orders/claim', methodNotAllowed('POST'));
 accountRouter.all('/profile', methodNotAllowed('PUT'));

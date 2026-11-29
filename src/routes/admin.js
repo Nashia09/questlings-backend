@@ -1,9 +1,3 @@
-// The admin dashboard's API. Every route needs a signed-in admin (see requireAdmin).
-//   GET  /admin/overview              → totals, how full each class is, interests, recent bookings
-//   GET  /admin/orders?status=&q=     → bookings, newest first, filtered by status and search
-//   PUT  /admin/orders/:id/cancel     → cancel a booking (a confirmed one gives its spaces back)
-//   POST /admin/lessons               → add a class
-//   PUT  /admin/lessons/:id           → edit a class
 import { Router } from 'express';
 import { collection } from '../db.js';
 import { HttpError } from '../errors.js';
@@ -16,14 +10,11 @@ adminRouter.use(requireAdmin);
 
 const money = (amount) => Math.round(amount * 100) / 100;
 
-// ---------- Overview ----------
-
 adminRouter.get('/overview', async (req, res) => {
   const [lessons, teachers, sold, totals, accounts, families, interests, recent] = await Promise.all([
     collection('lessons').find().sort({ title: 1 }).toArray(),
     collection('teachers').find().toArray(),
 
-    // Spaces sold per lesson, from confirmed bookings.
     collection('orders')
       .aggregate([
         { $match: { status: { $in: COMPLETED_STATUSES } } },
@@ -32,7 +23,6 @@ adminRouter.get('/overview', async (req, res) => {
       ])
       .toArray(),
 
-    // Bookings, revenue, and how much of it is paid.
     collection('orders')
       .aggregate([
         { $match: { status: { $in: COMPLETED_STATUSES } } },
@@ -51,7 +41,6 @@ adminRouter.get('/overview', async (req, res) => {
     collection('users').countDocuments(),
     collection('users').countDocuments({ profile: { $exists: true, $ne: null } }),
 
-    // What families said their children enjoy, from onboarding.
     collection('users')
       .aggregate([
         { $match: { profile: { $exists: true, $ne: null } } },
@@ -68,7 +57,6 @@ adminRouter.get('/overview', async (req, res) => {
   const soldById = new Map(sold.map((row) => [row._id.toString(), row]));
   const teacherNames = new Map(teachers.map((teacher) => [teacher._id.toString(), `${teacher.firstName} ${teacher.lastName}`]));
 
-  // A class's capacity is what's left plus what's been sold (each started with 5).
   const classes = lessons.map((lesson) => {
     const row = soldById.get(lesson._id.toString());
     const spacesSold = row?.spaces ?? 0;
@@ -109,8 +97,6 @@ adminRouter.get('/overview', async (req, res) => {
   });
 });
 
-// ---------- Bookings ----------
-
 function escapeRegex(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -130,7 +116,6 @@ adminRouter.get('/orders', async (req, res) => {
       { 'items.title': new RegExp(escapeRegex(term), 'i') },
     ];
     if (/^\d+$/.test(term)) filter.$or.push({ phone: new RegExp(`^${term}`) });
-    // A booking reference is the end of the order id.
     if (/^[a-f\d]{3,24}$/i.test(term)) {
       filter.$or.push({ $expr: { $regexMatch: { input: { $toString: '$_id' }, regex: `${term.toLowerCase()}$` } } });
     }
@@ -140,8 +125,6 @@ adminRouter.get('/orders', async (req, res) => {
   res.json(orders);
 });
 
-// Cancelling a confirmed booking puts its spaces back on the classes. The status changes first,
-// in one step, so the same booking can never give its spaces back twice.
 adminRouter.put('/orders/:id/cancel', async (req, res) => {
   const id = parseObjectId(req.params.id, 'order id');
 
@@ -167,8 +150,6 @@ adminRouter.put('/orders/:id/cancel', async (req, res) => {
   res.json({ order, spacesReturned });
 });
 
-// ---------- Classes ----------
-
 async function checkTeacher(changes) {
   if (changes.teacherId && !(await collection('teachers').findOne({ _id: changes.teacherId }))) {
     throw new HttpError(400, 'teacherId does not match a teacher');
@@ -191,7 +172,6 @@ adminRouter.put('/lessons/:id', async (req, res) => {
   res.json(lesson);
 });
 
-// The right paths with the wrong method (e.g. DELETE): 405 and the methods that work.
 adminRouter.all('/overview', methodNotAllowed('GET'));
 adminRouter.all('/orders', methodNotAllowed('GET'));
 adminRouter.all('/orders/:id/cancel', methodNotAllowed('PUT'));

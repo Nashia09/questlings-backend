@@ -1,7 +1,3 @@
-// Personal picks from the onboarding profile. For each child: the classes in the topics they
-// enjoy (chosen in onboarding, plus any found in the "anything else?" note), at the parent's
-// stops first, within their price, with spaces left. With two or more children, a Quest Plan
-// puts one class per child together with the fewest stops.
 import { findInterests } from './interests.js';
 import { buildPlan } from './planner.js';
 import { describe, listTitles } from './rules.js';
@@ -11,7 +7,6 @@ export function personalPicks(profile, lessons) {
   const affordable = (lesson) => profile.maxPrice === null || lesson.price <= profile.maxPrice;
 
   const children = profile.children.map((child, i) => {
-    // Interests found in the note ("loves Lego and slime" → Robotics, Science), remembering the word used.
     const noted = new Map();
     for (const hit of findInterests((child.notes || '').toLowerCase())) {
       for (const topic of hit.topics) if (!noted.has(topic)) noted.set(topic, hit.word);
@@ -24,7 +19,6 @@ export function personalPicks(profile, lessons) {
       .sort(
         (a, b) =>
           atMyStop(b) - atMyStop(a) ||
-          // Interests picked on the tiles come before ones read from the note.
           child.interests.includes(b.topic) - child.interests.includes(a.topic) ||
           a.price - b.price ||
           a.title.localeCompare(b.title),
@@ -39,7 +33,6 @@ export function personalPicks(profile, lessons) {
     const name = child.name || `Child ${i + 1}`;
     const picks = ranked.slice(0, 3);
 
-    // Say why an interest they chose has no pick, rather than leaving it out silently.
     const notes = [];
     for (const topic of child.interests) {
       if (picks.some((lesson) => lesson.topic === topic)) continue;

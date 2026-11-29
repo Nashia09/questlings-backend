@@ -1,8 +1,3 @@
-// Stripe Checkout in TEST mode, called with plain fetch (no Stripe SDK).
-//   1. POST /payments/checkout  → creates a Stripe Checkout page for a booking and returns its URL
-//   2. The parent pays on Stripe's page with a test card (4242 4242 4242 4242)
-//   3. Stripe sends them back to the site with ?payment=success&session_id=…
-//   4. GET /payments/verify     → asks Stripe whether that session was paid, then marks the order paid
 import { Router } from 'express';
 import { ObjectId } from 'mongodb';
 import { config } from '../config.js';
@@ -18,7 +13,6 @@ async function stripe(path, form) {
   if (!config.stripeSecretKey) {
     throw new HttpError(503, 'Payments are not set up yet. Add a Stripe test key (STRIPE_SECRET_KEY) to the backend .env file.');
   }
-  // Coursework safety net: never talk to Stripe with a live key, so real money can't move.
   if (!config.stripeSecretKey.startsWith('sk_test_')) {
     throw new HttpError(503, 'Only Stripe test keys (sk_test_…) are allowed.');
   }
@@ -39,7 +33,6 @@ async function stripe(path, form) {
   return data;
 }
 
-// The page Stripe returns to must be one of our own sites, never an address chosen by someone else.
 function checkReturnUrl(value) {
   let url;
   try {
@@ -55,8 +48,6 @@ function checkReturnUrl(value) {
   return url;
 }
 
-// POST /payments/checkout { orderId, returnUrl, phone? } → { url }
-// A guest booking can be claimed by a signed-in parent who knows the phone number on it.
 paymentsRouter.post('/checkout', requireAuth, async (req, res) => {
   const orderId = parseObjectId(req.body?.orderId, 'orderId');
   const returnUrl = checkReturnUrl(req.body?.returnUrl);
@@ -81,7 +72,6 @@ paymentsRouter.post('/checkout', requireAuth, async (req, res) => {
 
   const form = {
     mode: 'payment',
-    // Stripe swaps {CHECKOUT_SESSION_ID} for the real id when it sends the parent back.
     success_url: `${success.href}&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: cancel.href,
     client_reference_id: orderId.toString(),
@@ -91,7 +81,7 @@ paymentsRouter.post('/checkout', requireAuth, async (req, res) => {
   order.items.forEach((item, i) => {
     form[`line_items[${i}][quantity]`] = item.quantity;
     form[`line_items[${i}][price_data][currency]`] = 'gbp';
-    form[`line_items[${i}][price_data][unit_amount]`] = Math.round(item.price * 100); // in pence
+    form[`line_items[${i}][price_data][unit_amount]`] = Math.round(item.price * 100);
     form[`line_items[${i}][price_data][product_data][name]`] = `${item.title} (1 space)`;
   });
 
@@ -105,7 +95,6 @@ paymentsRouter.post('/checkout', requireAuth, async (req, res) => {
   res.json({ url: session.url });
 });
 
-// GET /payments/verify?session_id=cs_test_… → { paid, order }
 paymentsRouter.get('/verify', requireAuth, async (req, res) => {
   const sessionId = String(req.query.session_id || '');
   if (!/^cs_test_[A-Za-z0-9]+$/.test(sessionId)) throw new HttpError(400, 'session_id is not a Stripe test checkout session');
@@ -129,6 +118,5 @@ paymentsRouter.get('/verify', requireAuth, async (req, res) => {
   res.json({ paid, order });
 });
 
-// The right paths with the wrong method (e.g. DELETE): 405 and the methods that work.
 paymentsRouter.all('/checkout', methodNotAllowed('POST'));
 paymentsRouter.all('/verify', methodNotAllowed('GET'));

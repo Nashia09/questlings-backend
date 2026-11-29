@@ -18,15 +18,12 @@ import { adminRouter } from './routes/admin.js';
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
-  // Render puts one proxy in front of the app; trusting it makes req.ip the visitor's address
-  // (the assistant's rate limit counts per visitor).
   app.set('trust proxy', 1);
 
-  // Middleware runs top to bottom for every request.
   app.use(logger);
   app.use(cors(config.allowedOrigins));
   app.use(express.json({ limit: '20kb' }));
-  app.use(optionalAuth); // sets req.user when a valid login token is sent
+  app.use(optionalAuth);
 
   app.get('/', (req, res) => {
     res.json({

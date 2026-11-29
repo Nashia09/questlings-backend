@@ -6,8 +6,6 @@ import { methodNotAllowed } from '../middleware/errors.js';
 
 export const ordersRouter = Router();
 
-// POST /orders saves a new order with status "pending".
-// Body: { "name": "Nashia", "phone": "07123456789", "items": [{ "lessonId": "...", "quantity": 2 }] }
 ordersRouter.post('/', async (req, res) => {
   const { name, phone, items } = validateOrder(req.body);
 
@@ -24,7 +22,6 @@ ordersRouter.post('/', async (req, res) => {
         : `Only ${lesson.space} ${lesson.space === 1 ? 'space' : 'spaces'} left in ${lesson.title}`;
       throw new HttpError(409, message);
     }
-    // Copy the title and price so the order still makes sense if the lesson changes later.
     return { lessonId, title: lesson.title, price: lesson.price, quantity };
   });
 
@@ -35,8 +32,8 @@ ordersRouter.post('/', async (req, res) => {
     items: orderItems,
     total: Math.round(total * 100) / 100,
     status: 'pending',
-    paymentStatus: 'unpaid', // becomes 'paid' after Stripe checkout (see routes/payments.js)
-    userId: req.user ? req.user._id : null, // guests can book too; a signed-in parent owns the order
+    paymentStatus: 'unpaid',
+    userId: req.user ? req.user._id : null,
     createdAt: new Date(),
   };
 
@@ -44,8 +41,6 @@ ordersRouter.post('/', async (req, res) => {
   res.status(201).json({ _id: insertedId, ...order });
 });
 
-// PUT /orders/:id marks an order as confirmed once every lesson's spaces have been updated.
-// Body: { "status": "confirmed" }
 ordersRouter.put('/:id', async (req, res) => {
   const id = parseObjectId(req.params.id, 'order id');
   const status = validateOrderStatus(req.body);
@@ -59,6 +54,5 @@ ordersRouter.put('/:id', async (req, res) => {
   res.json(order);
 });
 
-// The right paths with the wrong method (e.g. DELETE): 405 and the methods that work.
 ordersRouter.all('/', methodNotAllowed('POST'));
 ordersRouter.all('/:id', methodNotAllowed('PUT'));

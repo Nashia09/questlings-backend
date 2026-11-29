@@ -6,8 +6,6 @@ import { methodNotAllowed } from '../middleware/errors.js';
 
 export const enrolmentRouter = Router();
 
-// GET /enrolment/:lessonid → how many spaces have been bought for a lesson.
-// One order can hold several spaces, so we add up quantities instead of counting orders.
 enrolmentRouter.get('/:lessonid', async (req, res) => {
   const lessonId = parseObjectId(req.params.lessonid, 'lesson id');
 
@@ -31,5 +29,4 @@ enrolmentRouter.get('/:lessonid', async (req, res) => {
   });
 });
 
-// The right paths with the wrong method (e.g. DELETE): 405 and the methods that work.
 enrolmentRouter.all('/:lessonid', methodNotAllowed('GET'));

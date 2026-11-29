@@ -1,11 +1,6 @@
-// The assistant's built-in rules: no AI, just patterns. They answer every plain command
-// ("take me to my cart", "add the second one", "dark mode") straight away, and they read a
-// request ("something sporty in Hendon under £30") into criteria the code can check
-// against the real lessons. Claude (claude.js) is only asked when a key is set and the
-// message isn't a plain command.
 import { findInterests } from './interests.js';
 
-export const STOPS = ['Golders Green', 'Brent Cross', 'Hendon', 'Colindale']; // in order along the line
+export const STOPS = ['Golders Green', 'Brent Cross', 'Hendon', 'Colindale'];
 export const NAV_TARGETS = ['home', 'cart', 'bookings', 'interests', 'signin', 'stops', 'worlds', 'classes', 'how', 'why', 'guides', 'book'];
 export const WORLD_NAMES = {
   inventor: 'Inventor Island',
@@ -24,9 +19,6 @@ const ORDINALS = { first: 0, '1st': 0, one: 0, second: 1, '2nd': 1, two: 1, thir
 
 const lower = (text) => text.toLowerCase().replace(/[’‘]/g, "'");
 
-// ---------- Reading details out of a sentence ----------
-
-// "under £30", "less than 25 pounds", "budget of £70", "£60"
 function readAmount(text) {
   const match =
     text.match(/(?:under|below|less than|no more than|max(?:imum)?|up to|budget(?: of| is)?|within|spend(?:ing)?)\s*£?\s*(\d+(?:\.\d{1,2})?)/) ||
@@ -35,21 +27,18 @@ function readAmount(text) {
   return match ? Number(match[1]) : null;
 }
 
-// "two kids", "my 3 children", "twins", "both"
 function readChildCount(text) {
   const words = { two: 2, three: 3, four: 4, both: 2, twins: 2, 2: 2, 3: 3, 4: 4 };
   const match = text.match(/\b(two|three|four|2|3|4)\s+(?:kids|children|boys|girls|sons|daughters|little ones)\b/) || text.match(/\b(both|twins)\b/);
   return match ? words[match[1]] : null;
 }
 
-// A name just before "likes/loves/…", e.g. "Ada loves robots". Uses the original capitals.
 const NOT_NAMES = new Set(['One', 'The', 'My', 'Our', 'She', 'He', 'They', 'And', 'But', 'Other', 'Another', 'Son', 'Daughter', 'Who', 'That', 'I']);
 function readName(clause) {
   const match = clause.match(/\b([A-Z][a-z]{1,15}),?\s+(?:who\s+|who's\s+)?(?:likes|loves|enjoys|adores|is into|is mad about|is obsessed with|wants|prefers|is)\b/);
   return match && !NOT_NAMES.has(match[1]) ? match[1] : null;
 }
 
-// Everything the rules can tell from a recommendation or planning request.
 export function readCriteria(message, teachers) {
   const text = lower(message);
   const interests = findInterests(text);
@@ -75,18 +64,15 @@ export function readCriteria(message, teachers) {
     teacherIds: teachers
       .filter((teacher) => new RegExp(`\\b${teacher.firstName.toLowerCase()}\\b`).test(text))
       .map((teacher) => teacher._id.toString()),
-    // Children for a plan: each clause with an interest is one child ("one likes drums, the other likes chess").
     children: isPlan ? readChildren(message, childCount) : [],
   };
 }
 
-// Children for a plan. A clause with its own "likes/loves/is into…" starts a new child
-// ("Ada loves robots, Sam loves drums"); a bare clause adds to the one before ("robots and lego").
 const CHILD_VERB = /\b(likes?|loves?|enjoys?|adores?|into|wants?|prefers?|obsessed|mad about|keen on|fan of)\b/i;
 
 function readChildren(message, childCount) {
   const clauses = message.split(/,|;|\band\b|\bwhile\b|\bbut\b|\bwhereas\b|(?=\bthe other\b)|(?=\banother\b)/i);
-  let children = []; // [{ name, hits: [{ word, topics }] }]
+  let children = [];
   for (const clause of clauses) {
     const hits = findInterests(lower(clause)).map(({ word, topics }) => ({ word, topics }));
     if (!hits.length) continue;
@@ -95,21 +81,17 @@ function readChildren(message, childCount) {
     else children.push({ name: readName(clause), hits });
   }
 
-  // How many children? Said outright ("two kids"), or "kids" with one interest each ("my kids: football and robots").
   const plural = /\b(kids|children|siblings|boys|girls|sons|daughters)\b/i.test(message);
   const totalHits = children.reduce((sum, child) => sum + child.hits.length, 0);
   const target = childCount || (plural && children.length < 2 ? Math.min(4, totalHits) : null);
 
   if (target) {
-    // Too few: give a child's extra interests to new children ("two kids who love art and stories").
     while (children.length < target) {
       const donor = children.findLast((child) => child.hits.length > 1);
       if (!donor) break;
       children.push({ name: null, hits: [donor.hits.pop()] });
     }
-    // Still too few: they share the same interests ("twins who both love football").
     while (children.length && children.length < target) children.push({ name: null, hits: [...children.at(-1).hits] });
-    // Too many: fold the extra ones into the child before.
     while (children.length > target) {
       const extra = children.pop();
       children.at(-1).hits.push(...extra.hits);
@@ -124,9 +106,6 @@ function readChildren(message, childCount) {
   }));
 }
 
-// ---------- Finding a lesson the parent named ----------
-
-// "add Chess Quest", "open the robot one", "add the second one" (from the last results shown).
 export function findNamedLessons(text, lessons, lastLessonIds = []) {
   const shown = lastLessonIds.map((id) => lessons.find((lesson) => lesson._id.toString() === id)).filter(Boolean);
 
@@ -145,11 +124,9 @@ export function findNamedLessons(text, lessons, lastLessonIds = []) {
   });
   if (byTitle.length) return byTitle;
 
-  // "add the chess one": a topic word that points at exactly one lesson
   const topics = new Set(findInterests(text).flatMap((hit) => hit.topics));
   const byTopic = lessons.filter((lesson) => topics.has(lesson.topic));
   if (byTopic.length === 1) return byTopic;
-  // Among the results just shown, a topic word narrows it down too.
   const shownByTopic = shown.filter((lesson) => topics.has(lesson.topic));
   if (shownByTopic.length) return shownByTopic.slice(0, 1);
 
@@ -158,8 +135,6 @@ export function findNamedLessons(text, lessons, lastLessonIds = []) {
   }
   return [];
 }
-
-// ---------- Plain commands ----------
 
 const NAV_WORDS = [
   ['how', /\b(how (does )?(it|booking|this) works?|how do i book|steps)\b/],
@@ -181,7 +156,6 @@ const SECTION_NAMES = {
   how: 'how booking works', why: 'small by design', guides: 'the guides', book: 'the end of the page',
 };
 
-// Returns a full answer for a plain command, or null when the message is a request for classes.
 export function readCommand(message, { lessons, lastLessonIds, hasPlan }) {
   const text = lower(message).trim().replace(/[.!?]+$/, '');
   const hasInterests = findInterests(text).length > 0;
@@ -263,11 +237,9 @@ export function readCommand(message, { lessons, lastLessonIds, hasPlan }) {
     return { reply: `Sorted by ${label}, ${order === 'asc' ? 'lowest' : 'highest'} first.`, action: { type: 'sort', by, order } };
   }
 
-  // Navigation: "take me to my cart", "show the guides", or just "cart".
   const verb = /\b(go|take me|bring me|show( me)?|open|jump|navigate|back|move|head)\b/.test(text);
   const short = text.split(/\s+/).length <= 3;
   const shopping = /\b(cheap|cheapest|under|below|less than|£|pounds)\b/.test(text);
-  // Account pages and "how it works" are clear enough without "go to" ("what have I booked?").
   const target = NAV_WORDS.find(([, pattern]) => pattern.test(text));
   const clear = target && ['bookings', 'interests', 'signin', 'how'].includes(target[0]);
   if ((verb || short || clear) && !hasInterests && !shopping) {
@@ -278,8 +250,6 @@ export function readCommand(message, { lessons, lastLessonIds, hasPlan }) {
 
   return null;
 }
-
-// ---------- Words for answers ----------
 
 export function listTitles(lessons) {
   const titles = lessons.map((lesson) => lesson.title);

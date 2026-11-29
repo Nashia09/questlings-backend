@@ -1,8 +1,3 @@
-// Exports every collection to exports/<collection>.json for the coursework submission:
-// `npm run export` (uses MONGODB_URI, so point it at Atlas).
-// Each file is a JSON array in MongoDB Extended JSON, the same format MongoDB Compass exports
-// ({"$oid": "…"} for ids, {"$date": "…"} for dates), so it can be imported straight back.
-// The exports folder is not committed: users.json holds emails and password hashes.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { BSON } from 'mongodb';
 import { connectToDatabase, closeDatabase } from '../src/db.js';

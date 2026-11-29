@@ -1,15 +1,7 @@
-// Quest Planner: one class per child, chosen from real lessons so that
-//   1. every child gets a class they'll enjoy (their best choices first),
-//   2. the total stays within the parent's budget,
-//   3. there are enough spaces when two children share a class,
-//   4. the school run stays short: as few stops as possible, close together on the line.
-// The AI (or the built-in rules) only says what each child likes; this code does the maths,
-// so prices, totals and spaces are always the real ones.
 import { STOPS } from './rules.js';
 
 const MAX_COMBINATIONS = 5000;
 
-// Every way to pick one candidate per child (at most 4 children × 4 choices = 256).
 function* combinations(lists, prefix = []) {
   if (prefix.length === lists.length) {
     yield prefix;
@@ -29,12 +21,10 @@ function evaluate(picks) {
   for (const { lesson } of picks) needed.set(lesson, (needed.get(lesson) || 0) + 1);
   const enoughSpaces = [...needed].every(([lesson, count]) => lesson.space >= count);
 
-  // Lower is better: liking the class matters most, then fewer and closer stops, then price.
   const cost = picks.reduce((sum, pick) => sum + pick.rank * 10, 0) + (stopIndexes.length - 1) * 4 + span * 2 + total / 100;
   return { total, stopIndexes, enoughSpaces, cost };
 }
 
-// children: [{ name, interest, candidates: [lesson, …] }] → the plan, or null if no child has a match.
 export function buildPlan(children, { budget = null, oneStop = false } = {}) {
   const matched = children.filter((child) => child.candidates.length);
   const unmatched = children
@@ -55,7 +45,7 @@ export function buildPlan(children, { budget = null, oneStop = false } = {}) {
     if (!best || result.cost < best.cost) best = { picks, ...result };
   }
 
-  const chosen = best || cheapest; // over budget: show the cheapest way, and say by how much
+  const chosen = best || cheapest;
   if (!chosen) return null;
 
   return {
@@ -74,7 +64,6 @@ export function buildPlan(children, { budget = null, oneStop = false } = {}) {
   };
 }
 
-// The spoken summary, worked out from the plan itself so every number is right.
 export function planReply(plan) {
   const lines = plan.children.map((child) => `${child.name}: ${child.lesson.title} in ${child.lesson.location}, £${child.lesson.price}`);
   const stops = plan.stops.length === 1 ? `all at ${plan.stops[0]}` : `across ${plan.stops.length} stops`;

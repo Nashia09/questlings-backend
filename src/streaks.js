@@ -1,6 +1,3 @@
-// Weekly adventure streaks: how many weeks in a row a parent has had a confirmed booking.
-// Weeks run Monday to Sunday in London time. A streak is still alive during the current
-// week even before this week's booking, so it only breaks once a whole week passes with none.
 import { collection } from './db.js';
 import { COMPLETED_STATUSES } from './validation.js';
 
@@ -14,16 +11,14 @@ export const MILESTONES = [
   { weeks: 12, name: 'Term champion', icon: 'rocket' },
 ];
 
-// The Monday that starts the London week containing `date`, as a UTC timestamp (a stable key).
 const londonDate = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' });
 export function weekStart(date) {
   const parts = Object.fromEntries(londonDate.formatToParts(date).map((part) => [part.type, part.value]));
   const day = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day));
-  const weekday = (new Date(day).getUTCDay() + 6) % 7; // Monday = 0
+  const weekday = (new Date(day).getUTCDay() + 6) % 7;
   return day - weekday * DAY;
 }
 
-// Works out the streak from the dates of a parent's confirmed bookings.
 export function streakFrom(bookingDates, now = new Date()) {
   const counts = new Map();
   for (const date of bookingDates) {
@@ -34,11 +29,9 @@ export function streakFrom(bookingDates, now = new Date()) {
   const thisWeek = weekStart(now);
   const bookedThisWeek = counts.has(thisWeek);
 
-  // Count back from this week, or from last week if this week has no booking yet.
   let current = 0;
   for (let week = bookedThisWeek ? thisWeek : thisWeek - WEEK; counts.has(week); week -= WEEK) current += 1;
 
-  // The longest run ever.
   let best = 0;
   let run = 0;
   let previous = null;
@@ -48,7 +41,6 @@ export function streakFrom(bookingDates, now = new Date()) {
     previous = week;
   }
 
-  // The last 8 weeks, oldest first, for the strip of dots.
   const weeks = [];
   for (let i = 7; i >= 0; i -= 1) {
     const start = thisWeek - i * WEEK;
@@ -72,7 +64,6 @@ export async function streakForUser(userId, now = new Date()) {
   return streakFrom(orders.map((order) => order.createdAt), now);
 }
 
-// One sentence about the streak, for the assistant and the My bookings card.
 export function streakSentence(streak) {
   if (!streak.current) {
     return streak.best

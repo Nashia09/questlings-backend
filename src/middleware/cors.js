@@ -1,4 +1,3 @@
-// Lets the Vue app on GitHub Pages call this API, which lives on a different domain (Render).
 export function cors(allowedOrigins) {
   const allowAny = allowedOrigins.includes('*');
 
@@ -13,7 +12,6 @@ export function cors(allowedOrigins) {
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
-    // Browsers send an OPTIONS "preflight" before PUT/POST with JSON. Answer it straight away.
     if (req.method === 'OPTIONS') return res.sendStatus(204);
     next();
   };

@@ -1,6 +1,3 @@
-// Gives an existing account the admin role: `npm run make-admin -- someone@example.com`
-// Admins can open the dashboard, edit classes and cancel bookings. There is deliberately no
-// API route for this, so nobody can make themselves an admin from the website.
 import { connectToDatabase, closeDatabase } from '../src/db.js';
 
 const email = String(process.argv[2] || '').trim().toLowerCase();

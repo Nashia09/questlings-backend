@@ -1,6 +1,3 @@
-// Starting data for `npm run seed`. Lessons point to teachers by `teacher` key;
-// the seed script swaps that key for the teacher's real MongoDB _id.
-
 export const teachers = [
   {
     key: 'maya',
@@ -46,7 +43,6 @@ export const teachers = [
   },
 ];
 
-// Every lesson starts with 5 spaces, as the brief requires.
 export const lessons = [
   {
     title: 'Little Robot Builders',

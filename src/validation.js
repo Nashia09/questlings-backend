@@ -3,12 +3,9 @@ import { HttpError } from './errors.js';
 
 export const WORLDS = ['inventor', 'creator', 'rhythm', 'champion', 'discovery'];
 
-// pending: order saved, lesson spaces not yet updated.
-// confirmed: the frontend updated every lesson's spaces, so the booking is complete.
 export const ORDER_STATUSES = ['pending', 'confirmed', 'cancelled'];
 export const COMPLETED_STATUSES = ['confirmed'];
 
-// Checkout rules from the brief: name is letters only, phone is digits only.
 export const NAME_PATTERN = /^[A-Za-z]+$/;
 export const PHONE_PATTERN = /^[0-9]+$/;
 
@@ -27,7 +24,6 @@ export function parseObjectId(value, label = 'id') {
   return new ObjectId(value);
 }
 
-// PUT /lessons/:id accepts any mix of editable fields, each set to its new value.
 export function validateLessonUpdate(body) {
   if (!isPlainObject(body) || Object.keys(body).length === 0) {
     throw new HttpError(400, `Send a JSON object with at least one of: ${EDITABLE_LESSON_FIELDS.join(', ')}`);
@@ -84,14 +80,12 @@ export function validateLessonUpdate(body) {
   return changes;
 }
 
-// POST /admin/lessons: a whole new lesson, so every field is required.
 export function validateNewLesson(body) {
   const missing = EDITABLE_LESSON_FIELDS.filter((field) => !isPlainObject(body) || !(field in body));
   if (missing.length) throw new HttpError(400, `A new class needs: ${missing.join(', ')}`);
   return validateLessonUpdate(body);
 }
 
-// POST /orders: { name, phone, items: [{ lessonId, quantity }] }
 export function validateOrder(body) {
   if (!isPlainObject(body)) throw new HttpError(400, 'Send the order as a JSON object');
 
@@ -131,7 +125,6 @@ function readEmail(body) {
   return EMAIL_PATTERN.test(email) && email.length <= 254 ? email : null;
 }
 
-// POST /auth/register: { name, email, password }
 export function validateRegistration(body) {
   if (!isPlainObject(body)) throw new HttpError(400, 'Send your details as a JSON object');
 
@@ -148,7 +141,6 @@ export function validateRegistration(body) {
   return { name, email, password };
 }
 
-// POST /auth/login: { email, password }
 export function validateLogin(body) {
   if (!isPlainObject(body)) throw new HttpError(400, 'Send your details as a JSON object');
   const email = readEmail(body);
@@ -164,9 +156,6 @@ export function validateOrderStatus(body) {
   return body.status;
 }
 
-// PUT /account/profile, from onboarding:
-// { children: [{ name, interests: [topic], notes }], stops: [stop], maxPrice: number | null }
-// topics and stops are the ones that exist in the lessons, so nothing made-up can be saved.
 const CHILD_NAME_PATTERN = /^[A-Za-z][A-Za-z' -]{0,29}$/;
 
 export function validateProfile(body, { topics, stops }) {
@@ -203,8 +192,6 @@ export function validateProfile(body, { topics, stops }) {
   return { children: cleanChildren, stops: chosenStops, maxPrice };
 }
 
-// POST /account/orders/claim: { reference, phone }
-// reference is the 6-character booking reference shown on the confirmation (the end of the order id).
 export function validateClaim(body) {
   if (!isPlainObject(body)) throw new HttpError(400, 'Send the booking reference and phone as a JSON object');
   const reference = typeof body.reference === 'string' ? body.reference.trim().toLowerCase() : '';
@@ -216,8 +203,6 @@ export function validateClaim(body) {
   return { reference, phone };
 }
 
-// POST /assistant: { message, lastLessonIds?, hasPlan?, history? }
-// history is the last few turns, [{ role: 'user' | 'assistant', text }], so follow-ups make sense.
 export function validateAssistantRequest(body) {
   if (!isPlainObject(body)) throw new HttpError(400, 'Send your request as a JSON object');
 
@@ -228,8 +213,6 @@ export function validateAssistantRequest(body) {
     ? body.lastLessonIds.filter((id) => typeof id === 'string' && /^[a-f\d]{24}$/i.test(id)).slice(0, 8)
     : [];
 
-  // Keep turns that alternate user → assistant and end on an assistant turn, as the Claude API expects
-  // (the new message is added after them as the next user turn).
   const history = [];
   for (const turn of Array.isArray(body.history) ? body.history.slice(-6) : []) {
     if (!isPlainObject(turn) || typeof turn.text !== 'string' || !turn.text.trim()) continue;

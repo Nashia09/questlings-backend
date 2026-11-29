@@ -9,8 +9,6 @@ export const lessonsRouter = Router();
 
 lessonsRouter.get('/:id/sessions', getLessonSessions);
 
-// GET /lessons/:id/related → up to 3 other classes with spaces, each with a reason:
-// the same world, the same guide or the same stop, and (signed in) what their children enjoy.
 lessonsRouter.get('/:id/related', async (req, res) => {
   const id = parseObjectId(req.params.id, 'lesson id');
   const [lesson, others, teachers] = await Promise.all([
@@ -40,13 +38,10 @@ lessonsRouter.get('/:id/related', async (req, res) => {
   res.json(related);
 });
 
-// Makes user text safe to use inside a regular expression ("C++" should not break the search).
 function escapeRegex(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-// Full-text search across title, topic, location, price and space.
-// price and space are numbers, so we search their text form: "3" matches £35, £30 and 3 spaces.
 function searchFilter(term) {
   const pattern = escapeRegex(term.replace(/^£/, ''));
   const regex = new RegExp(pattern, 'i');
@@ -61,11 +56,6 @@ function searchFilter(term) {
   };
 }
 
-// GET /lessons                      → every lesson
-// GET /lessons?search=hendon        → backend search
-// GET /lessons?teacherId=<id>       → one teacher's lessons
-// GET /lessons?world=inventor       → one skill world
-// The filters can be combined.
 lessonsRouter.get('/', async (req, res) => {
   const { search, teacherId, world } = req.query;
   const filter = {};
@@ -92,8 +82,6 @@ lessonsRouter.get('/:id', async (req, res) => {
   res.json(lesson);
 });
 
-// PUT /lessons/:id sets any editable attribute to a new value,
-// e.g. { "space": 3 } or { "topic": "Robotics", "location": "Hendon", "price": 40 }.
 lessonsRouter.put('/:id', async (req, res) => {
   const id = parseObjectId(req.params.id, 'lesson id');
   const changes = validateLessonUpdate(req.body);
@@ -112,7 +100,6 @@ lessonsRouter.put('/:id', async (req, res) => {
   res.json(lesson);
 });
 
-// The right paths with the wrong method (e.g. DELETE): 405 and the methods that work.
 lessonsRouter.all('/', methodNotAllowed('GET'));
 lessonsRouter.all('/:id', methodNotAllowed('GET', 'PUT'));
 lessonsRouter.all('/:id/sessions', methodNotAllowed('GET'));

@@ -1,6 +1,3 @@
-// Everyday words parents use for each class topic ("lego" → Robotics, "drums" → Music).
-// The built-in rules use these to turn a sentence into interests without any AI.
-// Words that are also commands are left out on purpose: "space(s)", "book (it)", "read (my cart)".
 export const INTERESTS = {
   Robotics: ['robot', 'robotics', 'lego', 'build', 'building', 'builder', 'engineer', 'engineering', 'machine', 'gadget', 'electronics', 'tinker', 'tinkering'],
   Coding: ['code', 'coding', 'coder', 'program', 'programming', 'computer', 'game', 'gaming', 'video game', 'minecraft', 'roblox', 'tech', 'technology', 'app'],
@@ -20,7 +17,6 @@ function escapeRegex(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-// One regular expression per word, allowing a plural ("robot" matches "robots").
 const WORD_PATTERNS = [];
 for (const [topic, words] of Object.entries(INTERESTS)) {
   for (const word of words) {
@@ -28,11 +24,8 @@ for (const [topic, words] of Object.entries(INTERESTS)) {
   }
 }
 
-// Every interest word in the text, in the order they appear: [{ word, topics, start, end }].
-// A word can point to two topics ("puzzle" → Chess and Maths). Overlapping matches keep the
-// longer one, so "video games" counts once.
 export function findInterests(text) {
-  const hits = new Map(); // "start:end" → hit
+  const hits = new Map();
   for (const { topic, word, regex } of WORD_PATTERNS) {
     for (const match of text.matchAll(regex)) {
       const key = `${match.index}:${match.index + match[0].length}`;
@@ -46,7 +39,7 @@ export function findInterests(text) {
   const kept = [];
   for (const hit of sorted) {
     const last = kept.at(-1);
-    if (last && hit.start < last.end) continue; // overlaps a longer match already kept
+    if (last && hit.start < last.end) continue;
     kept.push(hit);
   }
   return kept;

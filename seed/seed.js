@@ -1,5 +1,3 @@
-// Resets the database to the starting catalogue: `npm run seed`
-// Warning: this deletes every lesson, teacher and order first.
 import { connectToDatabase, closeDatabase } from '../src/db.js';
 import { teachers, lessons } from './data.js';
 
@@ -27,7 +25,6 @@ try {
   }));
   await db.collection('lessons').insertMany(lessonDocs);
 
-  // Speeds up GET /enrolment/:lessonid, which looks orders up by lesson.
   await db.collection('orders').createIndex({ 'items.lessonId': 1, status: 1 });
 
   console.log(`Seeded ${teachers.length} teachers and ${lessonDocs.length} lessons (orders cleared).`);
